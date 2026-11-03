@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>포켓 고객 허브</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* 포켓컴퍼니 종합 디자인 가이드 v1.0 — 웹 문서 채널(4.4 토큰 · 5.3 글자 · 6.3 모서리) */
+:root{
+  --bg:#F6F8FB; --surface:#FFFFFF; --muted:#F6F8FB; --muted-2:#EEF2F7; --tint:#EEF4FF; --tint-2:#DCE7FF;
+  --ink:#15171C; --body:#2B303B; --slate:#5F6878; --faint:#A3ABB7; --line:#E1E6ED; --line-2:#C8CFD8;
+  --brand:#0955F9; --brand-ink:#0747D6; --on-brand:#FFFFFF;
+  --ok:#0E7A3C; --ok-bg:#E8F7EE; --warn:#9A6700; --warn-bg:#FFF4D6; --no:#C42B2F; --no-bg:#FDECEC;
+  --fP:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --fN:Poppins,"Pretendard Variable",Pretendard,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1014; --surface:#14171E; --muted:#1A1E27; --muted-2:#232834; --tint:#17233F; --tint-2:#1C2B50;
+    --ink:#F0F2F6; --body:#D0D6DF; --slate:#A0A9B7; --faint:#7D8697; --line:#2B313D; --line-2:#3A4352;
+    --brand:#6D98FF; --brand-ink:#A3BFFF; --on-brand:#0B1020;
+    --ok:#7FD3A0; --ok-bg:#14301F; --warn:#F5C35A; --warn-bg:#2E2510; --no:#FF8A8F; --no-bg:#3A1D22;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--body);font-family:var(--fP);font-size:15.5px;line-height:1.7;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+h1,h2,h3{margin:0;color:var(--ink);line-height:1.3}
+a{color:var(--brand-ink)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.num{font-family:var(--fN);font-variant-numeric:tabular-nums;letter-spacing:0}
+
+/* 머리 바 — 글리프 + 문서 제목 (가이드 8.11) */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:60px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar svg{width:26px;height:26px;flex:none}
+.bar b{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.bar .ed{font-size:13px;color:var(--slate)}
+.bar .r{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--slate)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--slate)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+
+main{max-width:1280px;margin:0 auto;padding:40px 24px 64px}
+.hero h1{font-size:40px;font-weight:800;letter-spacing:-.03em}
+.hero p{margin:8px 0 0;font-size:17px;color:var(--slate)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:28px 0 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi .k{font-size:13px;font-weight:700;color:var(--slate)}
+.kpi .v{display:block;margin-top:2px;font-size:32px;font-weight:600;color:var(--ink);line-height:1.2}
+.kpi .v small{font-family:var(--fP);font-size:14px;font-weight:600;color:var(--slate);margin-left:4px}
+
+.sec{margin-top:48px}
+.sec h2{font-size:23px;font-weight:700;letter-spacing:-.02em;padding-top:12px;border-top:2px solid var(--ink)}
+.sec .sub{margin:4px 0 16px;font-size:14px;color:var(--slate)}
+.clients{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;gap:14px}
+.card .top{display:flex;align-items:flex-start;gap:10px}
+.card h3{font-size:19px;font-weight:700}
+.card .desc{font-size:14px;color:var(--slate)}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;font-size:12.5px;font-weight:700;background:var(--muted-2);color:var(--ink);white-space:nowrap}
+.chip.live{background:var(--ok-bg);color:var(--ok)}
+.chip.off{background:var(--muted-2);color:var(--slate)}
+.card .top .chip{margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-2)}
+.stats div{padding:10px 0 2px}
+.stats .k{font-size:13px;font-weight:700;color:var(--slate)}
+.stats .v{display:block;font-size:24px;font-weight:600;color:var(--ink);line-height:1.3}
+.stats .v.warn{color:var(--no)}
+.meta{font-size:13px;color:var(--slate);border-top:1px solid var(--line);padding-top:10px}
+.card .acts{display:flex;gap:8px;margin-top:auto}
+.card.add{align-items:flex-start;justify-content:center;border-style:dashed;color:var(--slate)}
+.note{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--tint);color:var(--body);font-size:14px}
+
+/* 로그인 */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#login form{width:min(360px,100%);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;gap:10px}
+#login h1{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.03em}
+#login h1 svg{width:26px;height:26px}
+#login p{margin:0 0 6px;font-size:14px;color:var(--slate)}
+#login input{height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+#login button{height:46px;border:0;border-radius:8px;background:var(--brand);color:var(--on-brand);font:inherit;font-weight:700;cursor:pointer}
+#login .err{min-height:18px;margin:0;color:var(--no);font-size:13px}
+
+@media (max-width:760px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero h1{font-size:30px}
+  .clients{grid-template-columns:1fr}
+  .bar .ed{display:none}
+}
+</style>
+</head>
+<body>
+<!-- 단색 마크(가이드 3.2) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pk" viewBox="-6 -6 112 108"><path d="M0 0L50 32.6L0 63.6Z" fill="currentColor" fill-opacity="0.45"/><path d="M50 32.6L100 0V63.6L50 96L0 63.6Z" fill="currentColor"/></symbol></svg>
+
+<div id="login" hidden>
+  <form id="lf">
+    <h1><svg style="color:var(--brand)"><use href="#pk"/></svg>포켓 고객 허브</h1>
+    <p>직원 아이디로 로그인하세요</p>
+    <input name="id" type="text" placeholder="아이디" autocomplete="username" autocapitalize="off" required>
+    <input name="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
+    <p class="err" id="lerr"></p>
+    <button type="submit">로그인</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="bar">
+    <svg style="color:var(--brand)"><use href="#pk"/></svg>
+    <b>포켓 고객 허브</b><span class="ed">고객사 CRM 중앙 관리 · v0.1</span>
+    <div class="r"><span id="who"></span><button class="btn" id="out" type="button">로그아웃</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>고객사 CRM 한눈에 보기</h1>
+      <p>포켓이 운영하는 고객사의 리드 · 할 일 · 예약을 한곳에서 확인하고 각 고객사 관리 화면으로 들어갑니다.</p>
+      <div class="kpis" id="kpis"></div>
+    </section>
+    <section class="sec">
+      <h2>고객사</h2>
+      <p class="sub">숫자는 각 고객사 CRM에서 바로 읽어 옵니다. 고객 이름 · 연락처는 이 화면에 표시하지 않습니다.</p>
+      <div class="clients" id="clients"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  // 고객사 목록 — 새 고객사는 여기 한 줄 추가(각자 Supabase · 관리 화면)
+  var CLIENTS = [
+    { id: 'und', name: 'UND가구', desc: '남양주 가죽소파 쇼룸 · 메타 리드 → TM → 방문 예약', url: 'https://und-mkt.github.io/',
+      sb: { url: 'https://srkoimuotdbjglobyegx.supabase.co', key: 'sb_publishable_vWf1As3_efcDdda2GuWQWA_C7oHGoP_' }, domain: 'und.local' },
+    { id: 'cadot', name: '가치차림 · 케닷', desc: '방배 창업 세미나 · 메타 리드 → TM → 세미나 참석', url: 'https://cadot-crm.github.io/',
+      sb: { url: 'https://khlrxjapzeixtsjrtkge.supabase.co', key: 'sb_publishable_5cXGcmUp7mF5uZaAd3dmgg_e05LVSDX' }, domain: 'cadot.local' }
+  ];
+  // 지금은 첫 고객사(UND) 계정으로 로그인 — 고객사가 늘면 허브 전용 인증으로 옮김
+  var AUTH = CLIENTS[0];
+  var sb = supabase.createClient(AUTH.sb.url, AUTH.sb.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'pocket-main-auth' } });
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var md = function (s) { if (!s) return ''; var d = new Date(s.slice(0, 10) + 'T00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '(' + WD[d.getDay()] + ')'; };
+
+  function toEmail(v) { v = v.trim().toLowerCase(); return v.indexOf('@') < 0 ? v + '@' + AUTH.domain : v; }
+
+  $('#lf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target; $('#lerr').textContent = '';
+    sb.auth.signInWithPassword({ email: toEmail(f.id.value), password: f.pw.value }).then(function (r) {
+      if (r.error) { $('#lerr').textContent = '아이디 또는 비밀번호가 맞지 않습니다'; return; }
+      f.pw.value = ''; boot();
+    });
+  });
+  $('#out').addEventListener('click', function () { sb.auth.signOut().then(function () { location.reload(); }); });
+
+  function loadAll(client) {
+    if (!client.sb) return Promise.reject(new Error('저장소 준비 중'));
+    var c =client.sb.url === AUTH.sb.url ? sb : supabase.createClient(client.sb.url, client.sb.key);
+    var page = function (col) {
+      var out = [];
+      var step = function (from) {
+        return c.from('docs').select('id,data').eq('collection', col).order('id').range(from, from + 999).then(function (r) {
+          if (r.error) throw r.error;
+          out = out.concat(r.data || []);
+          return (r.data || []).length === 1000 ? step(from + 1000) : out;
+        });
+      };
+      return step(0);
+    };
+    return Promise.all([page('customers'), c.from('docs').select('id,data').eq('collection', 'audit').order('id', { ascending: false }).limit(1)])
+      .then(function (res) { return { cust: res[0].map(function (d) { return d.data || {}; }), last: (res[1].data || [])[0] }; });
+  }
+
+  function summarize(cust) {
+    var now = new Date(), t = ymd(now), wk = new Date(now); wk.setDate(now.getDate() - 6); var w0 = ymd(wk);
+    var end = new Date(now); end.setDate(now.getDate() + 7); var w1 = ymd(end);
+    var s = { total: cust.length, today: 0, week: 0, noTm: 0, rsvUp: 0, rsvToday: 0, noContact: 0 };
+    cust.forEach(function (c) {
+      var d = (c.inAt || '').slice(0, 10);
+      if (d === t) s.today++;
+      if (d >= w0) s.week++;
+      var closed = c.close || c.visit === '노쇼' || c.visit === '방문';
+      if (!c.tm && !closed) s.noTm++;
+      if (!(c.calls || []).length && !(c.sms || []).length && !closed) s.noContact++;
+      if (c.rsv && c.rsv.date && !c.visit) {
+        if (c.rsv.date === t) s.rsvToday++;
+        if (c.rsv.date >= t && c.rsv.date <= w1) s.rsvUp++;
+      }
+    });
+    return s;
+  }
+
+  function kpi(k, v, unit) { return '<div class="kpi"><span class="k">' + esc(k) + '</span><span class="v num">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</span></div>'; }
+
+  function render(results) {
+    var tot = { clients: 0, today: 0, week: 0, rsvToday: 0 };
+    var cards = CLIENTS.map(function (cl) {
+      var r = results[cl.id];
+      if (!r || r.err) {
+        return '<article class="card"><div class="top"><div><h3>' + esc(cl.name) + '</h3><div class="desc">' + esc(cl.desc) + '</div></div><span class="chip off">연결 안 됨</span></div>' +
+          '<div class="meta">' + esc(r && r.err ? '불러오지 못했습니다 — ' + r.err : '불러오는 중…') + '</div>' +
+          '<div class="acts"><a class="btn pri" href="' + esc(cl.url) + '" target="_blank" rel="noopener">관리 화면 열기 →</a></div></article>';
+      }
+      var s = summarize(r.cust);
+      tot.clients++; tot.today += s.today; tot.week += s.week; tot.rsvToday += s.rsvToday;
+      var last = r.last && r.last.data ? md(r.last.data.at) + ' ' + String(r.last.data.at).slice(11, 16) + ' · ' + esc(r.last.data.op) : '기록 없음';
+      return '<article class="card"><div class="top"><div><h3>' + esc(cl.name) + '</h3><div class="desc">' + esc(cl.desc) + '</div></div><span class="chip live">운영 중</span></div>' +
+        '<div class="stats">' +
+          '<div><span class="k">오늘 신규</span><span class="v num">' + s.today + '</span></div>' +
+          '<div><span class="k">7일 신규</span><span class="v num">' + s.week + '</span></div>' +
+          '<div><span class="k">전체 고객</span><span class="v num">' + s.total + '</span></div>' +
+          '<div><span class="k">담당 미배정</span><span class="v num' + (s.noTm ? ' warn' : '') + '">' + s.noTm + '</span></div>' +
+          '<div><span class="k">아직 연락 전</span><span class="v num' + (s.noContact ? ' warn' : '') + '">' + s.noContact + '</span></div>' +
+          '<div><span class="k">7일 내 방문 예약</span><span class="v num">' + s.rsvUp + '</span></div>' +
+        '</div>' +
+        '<div class="meta">마지막 변경 ' + last + ' · 오늘 방문 예약 ' + s.rsvToday + '팀</div>' +
+        '<div class="acts"><a class="btn pri" href="' + esc(cl.url) + '" target="_blank" rel="noopener">관리 화면 열기 →</a></div></article>';
+    }).join('') + '<article class="card add"><h3 style="color:var(--slate)">+ 고객사 추가</h3><div class="desc">고객사 CRM이 준비되면 이 목록에 붙입니다.</div></article>';
+    $('#clients').innerHTML = cards;
+    $('#kpis').innerHTML = kpi('운영 고객사', tot.clients, '곳') + kpi('오늘 신규 리드', tot.today, '건') + kpi('7일 신규 리드', tot.week, '건') + kpi('오늘 방문 예약', tot.rsvToday, '팀');
+  }
+
+  function boot() {
+    sb.auth.getSession().then(function (r) {
+      var ses = r.data && r.data.session;
+      $('#login').hidden = !!ses; $('#app').hidden = !ses;
+      if (!ses) return;
+      $('#who').textContent = String(ses.user.email || '').replace(/@.*$/, '');
+      var results = {};
+      render(results);
+      CLIENTS.forEach(function (cl) {
+        loadAll(cl).then(function (r) { results[cl.id] = r; render(results); },
+          function (e) { results[cl.id] = { err: (e && e.message) || '권한 없음' }; render(results); });
+      });
+    });
+  }
+  boot();
+  setInterval(function () { if (!$('#app').hidden) boot(); }, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
