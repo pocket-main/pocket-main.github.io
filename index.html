@@ -1077,6 +1077,22 @@ em.pl.ok{background:#e9f0ff;color:#0a3fb8}em.pl.done{background:#e8f6ee;color:#0
 .mr-x{width:24px;height:24px;border-radius:7px;color:#b0b8c6;font-size:16px}.mr-x:hover{background:#fdeaec;color:#c92a35}
 .ms-empty{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:28px;border:1.5px dashed #d5dbe5;border-radius:14px;color:var(--h-ink3)}.ms-empty:hover{border-color:#9db8ff;color:var(--h-blue)}.ms-empty b{color:var(--h-ink);font-size:13px}
 .anim .mr{animation:rise var(--t2) var(--e-std) both;animation-delay:calc(150ms + var(--i,0) * 40ms)}
+/* 영업자료 v3 — 재료 업로드함 */
+.fz-drop{display:flex;align-items:center;gap:18px;padding:22px 26px;margin-bottom:16px;border-radius:20px;border:2px dashed #b9ccff;background:linear-gradient(120deg,#f4f8ff,#eef3ff);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.fz-drop:hover,.fz-drop.over{border-color:#0955F9;background:#e6efff}.fz-drop.over{transform:scale(1.01)}
+.fz-ic{font-size:40px;color:#0955F9;flex:none}.fz-tx{flex:1;min-width:0}.fz-tx b{display:block;font-size:16px;margin-bottom:3px}.fz-tx span{font-size:12px;color:var(--h-ink3)}
+.fz-b{display:flex;gap:6px;flex:none}@media(max-width:1000px){.fz-drop{flex-wrap:wrap}}
+.mc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:1100px){.mc-g{grid-template-columns:repeat(2,1fr)}}
+.mc{text-align:left;display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto auto;column-gap:10px;row-gap:2px;padding:14px;border:1px solid var(--h-line);border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s,transform .15s}
+.mc:hover{border-color:#bcd0ff;transform:translateY(-2px);box-shadow:0 10px 22px -16px rgba(9,85,249,.5)}.mc.on{border-color:#0955F9;box-shadow:0 0 0 3px rgba(9,85,249,.12)}
+.mc-ic{grid-row:1/4;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#f2f4f7;color:#98a2b3;font-size:19px}.mc.ok .mc-ic{background:#e9f0ff;color:#0955F9}
+.mc b{font-size:13px}.mc small{font-size:11px;color:var(--h-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc em{font-style:normal;font-size:11px;font-weight:800;color:#c2570c}.mc.ok em{color:#12A150}
+.mf{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--h-line)}
+.mf-th{width:38px;height:38px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:#eef3ff;color:#0955F9;font-size:19px;flex:none}.mf-th img{width:100%;height:100%;object-fit:cover}
+.mf-t{flex:1;min-width:0;cursor:pointer}.mf-t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mf-t:hover b{color:var(--h-blue)}.mf-t small{font-size:11px;color:var(--h-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mf-cat{height:28px;border:1px solid var(--h-line);border-radius:8px;font-size:11.5px;padding:0 6px;background:#fff;color:var(--h-ink2,#344054);max-width:150px}
+.anim .mf,.anim .mc{animation:rise var(--t2) var(--e-std) both;animation-delay:calc(150ms + var(--i,0) * 30ms)}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -2040,27 +2056,60 @@ function smsMsgOf(n){const c=C(),T=c.templates,M=c.stageMsg||(c.stageMsg={});if(
  const D=t==='key'?{label:n+' 감사',body:co+'{이름}님, 오늘 '+n+' 감사합니다. 궁금한 점은 편하게 회신 주세요.'}:t==='won'?{label:n+' 감사',body:co+'{이름}님, '+n+'이 완료되었습니다. 이용해 주셔서 감사합니다.'}:{label:n+' 안내',body:co+'{이름}님, 말씀 나눈 내용 정리해 보내드립니다. 편하실 때 확인 부탁드립니다.'};
  return{i:-1,...D}}
 function smsSentOf(x,label){const l=S.smslog.filter(l=>l.at<=Date.now()&&(l.ids||[]).includes(x.id)&&l.label===label);return l.length?l[l.length-1]:null}
-/* ───────── 영업자료 — 마지막 영업 단계(미팅) 자료 2묶음 · 포켓 검토용 ───────── */
-const MAT_SEC={pre:['미팅 전 자료','미팅 잡힌 뒤 고객에게 먼저 보내는 자료','소개서 · 미팅 안내'],meet:['미팅 자료','미팅 자리에서 보여 주고 설명하는 자료','제안서 · 가격표 · 진행 스크립트']};
-function defaultMats(){const co=C().company.name||'우리 회사',t0=Date.now(),D=864e5;
- return[
-  {id:uid(),sec:'pre',t:co+' 회사 소개서',f:'PDF · 12쪽',at:t0-9*D,body:'',fb:'첫 장에 고객 사례 수치를 먼저 — 회사 연혁은 뒤로'},
-  {id:uid(),sec:'pre',t:'미팅 안내 문자',f:'텍스트',at:t0-3*D,body:'[{회사명}] {이름}님, {예약일} {예약시간} 미팅 확정되었습니다.\n· 장소: 오시는 길 링크\n· 소요: 약 40분\n· 미리 보시면 좋은 자료: 회사 소개서 (첨부)\n변경은 회신 주세요.',fb:''},
-  {id:uid(),sec:'meet',t:'미팅 제안서',f:'PDF · 18쪽',at:t0-6*D,body:'',fb:''},
-  {id:uid(),sec:'meet',t:'가격·견적표',f:'PDF · 2쪽',at:t0-14*D,body:'',fb:''},
-  {id:uid(),sec:'meet',t:'미팅 진행 스크립트',f:'텍스트',at:t0-2*D,body:'1. 도입 (5분)\n· 신청 계기 · 지금 가장 불편한 점 확인\n\n2. 제안 (15분)\n· 비슷한 고객 사례 1개 → 우리 방식 → 기대 결과\n\n3. 가격 (10분)\n· 기본 / 추천 / 프리미엄 3안 제시\n\n4. 마무리 (10분)\n· 결정 기준 · 결정 시점 확인\n· 다음 연락 날짜 정하고 종료',fb:'가격 제시 전에 「결정 기준」 질문을 먼저 — 마지막 단계 이탈 줄이는 구간'},
- ]}
-function mats(){const c=C();if(!c.mats2)c.mats2=defaultMats();return c.mats2}
-function pMat(){const M=mats(),fb=M.filter(m=>m.fb).length;
- const row=(m,i)=>`<div class="mr" style="--i:${i}"><span class="mr-ic ${m.body?'tx':''}"><span class="ph-duotone ph-${m.body?'chat-text':'file-text'}"></span></span>
-  <span class="mr-t" data-act="matview" data-v="${m.id}"><b>${esc(m.t)}</b><small>${esc(m.f||'')} · ${fmtD(m.at).split(' ')[0]}</small></span>
-  ${m.fb?'<em class="mr-s fb">피드백 있음</em>':'<em class="mr-s">검토 대기</em>'}
-  <button class="btn xs ghost" data-act="matview" data-v="${m.id}">보기</button><button class="mr-x" data-act="matdel" data-v="${m.id}" aria-label="삭제">×</button></div>`;
- const sec=k=>{const L=M.filter(m=>m.sec===k),s=MAT_SEC[k];return`<div class="hb-card ms"><div class="hd"><div><h3>${s[0]} <span class="sp-c">${L.length}</span></h3><div class="hint">${s[1]} — ${s[2]}</div></div><button class="btn sm ghost" data-act="matadd" data-v="${k}">+ 올리기</button></div>
-  ${L.map(row).join('')||`<button class="ms-empty" data-act="matadd" data-v="${k}">${ico('folder')}<b>${s[2]}</b><small>눌러서 올리기</small></button>`}</div>`};
- return`<div class="hb mt2"><div class="mt-top">${ico('calok')}<div><b>마지막 영업 단계, 미팅 자료</b><span>미팅 전에 보내는 자료와 미팅에서 쓰는 자료를 올려 두면 포켓이 보고 보완점을 남깁니다 · 자료 ${M.length}개 · 피드백 ${fb}건</span></div></div>
-  <div class="mt-2">${sec('pre')}${sec('meet')}</div></div>`}
+/* ───────── 영업자료 — 영업자료 만들 재료 업로드함 (파일은 이 브라우저 IndexedDB) ───────── */
+const MAT_CAT=[
+ ['co','회사·브랜드 소개','buildings','소개서 · 로고 · 브랜드 가이드'],
+ ['prod','상품·가격','tag','상품 설명 · 가격표 · 견적서'],
+ ['deck','기존 영업자료','presentation-chart','제안서 · 미팅 PT · 카탈로그'],
+ ['case','고객 사례·후기','star','후기 캡처 · 전후 사진 · 성과 수치'],
+ ['photo','사진·영상','image','매장 · 제품 · 현장'],
+ ['call','미팅·통화 기록','microphone','녹음 · 녹취 · 미팅 메모'],
+ ['faq','자주 받는 질문·거절 사유','question','자주 묻는 것 · 안 사는 이유'],
+ ['etc','기타','folder-simple','경쟁사 자료 · 참고 링크']];
+const MATC=Object.fromEntries(MAT_CAT.map(c=>[c[0],c]));
+function guessCat(n,t){n=(n||'').toLowerCase();t=t||'';
+ if(/후기|리뷰|사례|review|before|after|전후/.test(n))return'case';
+ if(/가격|견적|단가|price|요금|상품|메뉴/.test(n))return'prod';
+ if(/제안|proposal|pt|deck|카탈로그|브로슈어/.test(n)||/presentation/.test(t))return'deck';
+ if(/소개|회사|브랜드|로고|logo|brand|ci/.test(n))return'co';
+ if(/녹음|녹취|통화|미팅|회의|call|memo|메모/.test(n)||t.startsWith('audio'))return'call';
+ if(/faq|질문|문의|거절|objection/.test(n))return'faq';
+ if(t.startsWith('image')||t.startsWith('video'))return'photo';
+ return'etc'}
+const fmtSize=b=>b==null?'':b<1024?b+'B':b<1048576?(b/1024).toFixed(0)+'KB':(b/1048576).toFixed(1)+'MB';
+const FDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('pocket-crm-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function fPut(id,b){const d=await FDB();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(b,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function fGet(id){try{const d=await FDB();return await new Promise(res=>{const r=d.transaction('f').objectStore('f').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})}catch(e){return null}}
+async function fDel(id){try{const d=await FDB();d.transaction('f','readwrite').objectStore('f').delete(id)}catch(e){}}
+function mats(){const c=C();if(!c.mats3){const co=c.company.name||'회사',t0=Date.now(),D=864e5;c.mats3=[
+  {id:uid(),cat:'co',name:co+'_회사소개서_2026.pdf',size:4.2e6,type:'application/pdf',at:t0-9*D,sample:1},
+  {id:uid(),cat:'prod',name:'가격표_2026.xlsx',size:38e3,type:'',at:t0-14*D,sample:1},
+  {id:uid(),cat:'deck',name:'미팅제안서_v3.pptx',size:12.6e6,type:'',at:t0-6*D,sample:1},
+  {id:uid(),cat:'case',name:'고객후기_캡처모음.zip',size:8.1e6,type:'',at:t0-3*D,sample:1},
+  {id:uid(),cat:'etc',name:'NAS 영업 폴더',link:'\\\\NAS\\영업자료',at:t0-20*D,sample:1}]}return c.mats3}
+function pMat(){const M=mats(),f=S.matCat2||'all',L=M.filter(m=>f==='all'||m.cat===f),fill=MAT_CAT.filter(c=>M.some(m=>m.cat===c[0])).length;
+ const tile=c=>{const n=M.filter(m=>m.cat===c[0]).length;return`<button class="mc ${f===c[0]?'on':''} ${n?'ok':''}" data-act="matcat" data-v="${c[0]}"><span class="mc-ic ph-duotone ph-${c[2]}"></span><b>${c[1]}</b><small>${c[3]}</small><em>${n?n+'개':'비어 있음'}</em></button>`};
+ const row=(m,i)=>{const c=MATC[m.cat]||MATC.etc,img=(m.type||'').startsWith('image');
+  return`<div class="mf" style="--i:${i}"><span class="mf-th" ${img&&!m.sample?`data-th="${m.id}"`:''}><span class="ph-duotone ph-${m.link?'link':c[2]}"></span></span>
+  <span class="mf-t" data-act="matopen" data-v="${m.id}"><b>${esc(m.name)}</b><small>${m.link?esc(m.link):fmtSize(m.size)} · ${fmtD(m.at).split(' ')[0]}${m.sample?' · 예시':''}</small></span>
+  <select class="mf-cat" data-id="${m.id}">${MAT_CAT.map(x=>`<option value="${x[0]}" ${x[0]===m.cat?'selected':''}>${x[1]}</option>`).join('')}</select>
+  <button class="btn xs ghost" data-act="matopen" data-v="${m.id}">열기</button><button class="mr-x" data-act="matdel" data-v="${m.id}" aria-label="삭제">×</button></div>`};
+ setTimeout(matThumbs,0);
+ return`<div class="hb mt3"><input type="file" id="matfile" multiple hidden><div class="fz-drop" data-act="matpick">
+  <span class="fz-ic ph-duotone ph-cloud-arrow-up"></span><div class="fz-tx"><b>영업자료 만들 때 쓸 자료, 전부 올려 주세요</b><span>끌어다 놓거나 눌러서 선택 · 파일 이름 보고 종류 자동 분류${f!=='all'?` · 지금 올리면 「${MATC[f][1]}」로`:''} · 포켓이 이 자료로 영업자료를 만들고 보완점을 찾습니다</span></div>
+  <div class="fz-b"><button class="btn sm pri" data-act="matpick">파일 선택</button><button class="btn sm ghost" data-act="matlink">링크로 올리기 · NAS·드라이브</button></div></div>
+  <div class="hb-card"><div class="hd"><div><h3>필요한 자료 <span class="sp-c">${fill}/${MAT_CAT.length}</span></h3><div class="hint">칸을 누르면 그 종류만 보기 · 비어 있는 칸부터 채우면 좋음</div></div></div><div class="mc-g">${MAT_CAT.map(tile).join('')}</div></div>
+  <div class="hb-card"><div class="hd"><div><h3>올린 자료 <span class="sp-c">${L.length}</span></h3><div class="hint">${f==='all'?'전체':esc(MATC[f][1])} · 파일은 이 브라우저에만 저장(데모) · 종류는 오른쪽에서 바꾸기</div></div>${f!=='all'?'<button class="btn sm ghost" data-act="matcat" data-v="all">전체 보기</button>':''}</div>
+  ${L.map(row).join('')||`<button class="ms-empty" data-act="matpick">${ico('folder')}<b>${f==='all'?'아직 올린 자료가 없습니다':esc(MATC[f][3])}</b><small>눌러서 올리기</small></button>`}</div></div>`}
+async function matThumbs(){for(const el of document.querySelectorAll('[data-th]')){const b=await fGet(el.dataset.th);if(b){const u=URL.createObjectURL(b);el.innerHTML=`<img src="${u}" alt="">`}}}
+async function matUpload(files,cat){let n=0;for(const f of files){if(f.size>100*1048576){toast(f.name+' · 100MB 초과');continue}const id=uid();try{await fPut(id,f)}catch(e){toast('저장 실패 · '+f.name);continue}
+ mats().unshift({id,cat:cat||guessCat(f.name,f.type),name:f.name,size:f.size,type:f.type,at:Date.now()});n++}save();render();if(n)toast(n+'개 올림')}
 function matOv(inner,w){document.querySelectorAll('.ov').forEach(o=>o.remove());document.body.insertAdjacentHTML('beforeend',`<div class="ov" data-act="close-ov"><div class="drawer" style="width:${w||460}px" data-stop="1">${inner}</div></div>`)}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='matfile'){matUpload([...t.files],S.matCat2&&S.matCat2!=='all'?S.matCat2:null);t.value=''}
+ else if(t.classList&&t.classList.contains('mf-cat')){const m=mats().find(x=>x.id===t.dataset.id);if(m){m.cat=t.value;save();render()}}});
+document.addEventListener('dragover',e=>{if(S.page!=='mat')return;e.preventDefault();const z=document.querySelector('.fz-drop');z&&z.classList.add('over')});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget){const z=document.querySelector('.fz-drop');z&&z.classList.remove('over')}});
+document.addEventListener('drop',e=>{if(S.page!=='mat')return;e.preventDefault();const z=document.querySelector('.fz-drop');z&&z.classList.remove('over');if(e.dataTransfer.files.length)matUpload([...e.dataTransfer.files],S.matCat2&&S.matCat2!=='all'?S.matCat2:null)});
 function pSms(){smsSeed();const c=C(),ST=smsStages(),pick=S.smsStage&&ST.some(s=>s.n===S.smsStage)?S.smsStage:ST[0].n,flt=S.smsF||'all';
  S._smsPick=pick;const info=ST.map(s=>{const ppl=S.customers.filter(x=>x.stage===s.n),m=smsMsgOf(s.n),sent=ppl.filter(x=>smsSentOf(x,m.label));return{s,ppl,m,sent:sent.length}});
  const flow=`<div class="sf">${info.map((o,i)=>{const un=o.ppl.length-o.sent,pct=o.ppl.length?o.sent/o.ppl.length*100:0;return`${i?'<span class="sf-ar">›</span>':''}<button class="sf-b ${o.s.n===pick?'on':''} ${o.s.t}" data-act="smsstg" data-v="${esc(o.s.n)}" style="--i:${i}">
@@ -2252,21 +2301,20 @@ const ACT={
  calrem(el){const x=S.customers.find(y=>y.id===el.dataset.v),t=remTpl();if(!t)return;S.smslog.push({at:Date.now(),to:x.name,ids:[x.id],n:1,label:t.label,kind:'manual',type:smsType(t.body),real:false});x.log.push({at:Date.now(),t:'문자 · '+t.label});save();render();toast(x.name+' 님 「'+t.label+'」 발송 기록 · 실제 발송 없음')},
  calok(el){const x=S.customers.find(y=>y.id===el.dataset.v),st=stagesOf(C()),K=keyIdx();if(stageIdx(x.stage)<K)x.stage=st[K].n;x.log.push({at:Date.now(),t:'방문 완료 · '+x.appt.date});save();render();toast(x.name+' 님 방문 완료 → 「'+st[K].n+'」')},
  calns(el){const x=S.customers.find(y=>y.id===el.dataset.v);x.appt.ns=1;x.log.push({at:Date.now(),t:'노쇼 · '+x.appt.date+' '+x.appt.time});save();render();toast(x.name+' 님 노쇼 기록')},
- matdel(el){if(S.matDel!==el.dataset.v){S.matDel=el.dataset.v;toast('한 번 더 누르면 삭제');setTimeout(()=>{S.matDel=null},3000);return}C().mats2=mats().filter(m=>m.id!==el.dataset.v);S.matDel=null;save();render();toast('자료 삭제')},
- matview(el){const m=mats().find(x=>x.id===el.dataset.v);
-  matOv(`<div class="dr-h"><div><h2>${esc(m.t)}</h2><div class="sub">${MAT_SEC[m.sec][0]} · ${esc(m.f||'')}</div></div><button class="btn ghost sm" data-act="close">닫기</button></div>
-  <div class="mt-v">${m.body?`<div class="mt-body">${esc(m.body)}</div>`:`<div class="mt-file"><span class="ph-duotone ph-file-text"></span><b>${esc(m.t)}</b><small>파일 미리보기는 실제 파일 연동 후 표시</small></div>`}
-  <div class="mt-hl">포켓 피드백 · 보완할 점</div><textarea class="inp" id="mat_fb" style="min-height:90px;padding:10px 12px" placeholder="예: 가격 제시 전에 결정 기준 질문 먼저">${esc(m.fb||'')}</textarea>
-  <button class="btn sm pri" style="margin-top:12px;width:100%" data-act="matfb" data-v="${m.id}">피드백 저장</button></div>`,520)},
- matfb(el){const m=mats().find(x=>x.id===el.dataset.v);m.fb=($('#mat_fb').value||'').trim();document.querySelector('.ov').remove();save();render();toast('피드백 저장')},
- matadd(el){const k=el.dataset.v||'pre';
-  matOv(`<div class="dr-h"><div><h2>자료 올리기</h2><div class="sub">파일은 연동 후 업로드 · 지금은 이름·내용만</div></div><button class="btn ghost sm" data-act="close">닫기</button></div>
-  <div class="mt-v"><div class="fld"><div class="lbl">구분</div><select class="inp" id="mat_s">${Object.entries(MAT_SEC).map(([v,x])=>`<option value="${v}" ${v===k?'selected':''}>${x[0]}</option>`).join('')}</select></div>
-  <div class="fld"><div class="lbl">자료 이름</div><input class="inp" id="mat_t" placeholder="예: 2027 미팅 제안서"></div>
-  <div class="fld"><div class="lbl">내용 (스크립트·안내 문자처럼 글이면 여기에)</div><textarea class="inp" id="mat_b" style="min-height:120px;padding:10px 12px" placeholder="비워 두면 파일 자료로 등록"></textarea></div>
-  <button class="btn sm pri" style="width:100%" data-act="matsave">올리기</button></div>`,480);setTimeout(()=>{const i=$('#mat_t');i&&i.focus()},50)},
- matsave(){const t=($('#mat_t').value||'').trim();if(!t){toast('자료 이름을 적어 주세요');return}const b=$('#mat_b').value||'';
-  mats().push({id:uid(),sec:$('#mat_s').value,t,f:b?'텍스트':'파일 · 업로드 대기',at:Date.now(),body:b,fb:''});document.querySelector('.ov').remove();save();render();toast('자료 올림')},
+ matcat(el){S.matCat2=el.dataset.v===S.matCat2?'all':el.dataset.v;save();render()},
+ matpick(){const i=$('#matfile');i&&i.click()},
+ async matopen(el){const m=mats().find(x=>x.id===el.dataset.v);if(!m)return;
+  if(m.link){if(/^https?:/.test(m.link))window.open(m.link,'_blank','noopener');else{navigator.clipboard&&navigator.clipboard.writeText(m.link);toast('경로 복사 · 탐색기 주소창에 붙여넣기')}return}
+  if(m.sample){toast('예시 항목 · 실제 파일 없음');return}const b=await fGet(m.id);if(!b){toast('이 브라우저에 파일이 없습니다');return}window.open(URL.createObjectURL(b),'_blank')},
+ matdel(el){if(S.matDel!==el.dataset.v){S.matDel=el.dataset.v;toast('한 번 더 누르면 삭제');setTimeout(()=>{S.matDel=null},3000);return}fDel(el.dataset.v);C().mats3=mats().filter(m=>m.id!==el.dataset.v);S.matDel=null;save();render();toast('자료 삭제')},
+ matlink(){const f=S.matCat2&&S.matCat2!=='all'?S.matCat2:'etc';
+  matOv(`<div class="dr-h"><div><h2>링크로 올리기</h2><div class="sub">NAS 공유 링크 · 구글드라이브 · 노션 등</div></div><button class="btn ghost sm" data-act="close">닫기</button></div>
+  <div class="mt-v"><div class="fld"><div class="lbl">이름</div><input class="inp" id="ml_n" placeholder="예: NAS 영업자료 폴더"></div>
+  <div class="fld"><div class="lbl">링크 · 경로</div><input class="inp" id="ml_u" placeholder="https://… 또는 \\NAS\영업자료"></div>
+  <div class="fld"><div class="lbl">종류</div><select class="inp" id="ml_c">${MAT_CAT.map(x=>`<option value="${x[0]}" ${x[0]===f?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+  <button class="btn sm pri" style="width:100%" data-act="matlinksave">올리기</button></div>`,460);setTimeout(()=>{const i=$('#ml_n');i&&i.focus()},50)},
+ matlinksave(){const n=($('#ml_n').value||'').trim(),u=($('#ml_u').value||'').trim();if(!u){toast('링크를 넣어 주세요');return}
+  mats().unshift({id:uid(),cat:$('#ml_c').value,name:n||u,link:u,at:Date.now()});document.querySelector('.ov').remove();save();render();toast('링크 올림')},
  smsstg(el){S.smsStage=el.dataset.v;S.smsF='all';save();render();if(el.classList.contains('sa-st'))$('.sf-card').scrollIntoView({behavior:'smooth',block:'start'})},
  smsaf(el){S.smsAF=el.dataset.v;save();render()},
  smsallmore(){S.smsAll=!S.smsAll;save();render()},
