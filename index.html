@@ -2088,7 +2088,7 @@ function mats(){const c=C();if(!c.mats3){const co=c.company.name||'회사',t0=Da
   {id:uid(),cat:'case',name:'고객후기_캡처모음.zip',size:8.1e6,type:'',at:t0-3*D,sample:1},
   {id:uid(),cat:'etc',name:'NAS 영업 폴더',link:'\\\\NAS\\영업자료',at:t0-20*D,sample:1}]}return c.mats3}
 function pMat(){const M=mats(),f=S.matCat2||'all',L=M.filter(m=>f==='all'||m.cat===f),fill=MAT_CAT.filter(c=>M.some(m=>m.cat===c[0])).length;
- const tile=c=>{const n=M.filter(m=>m.cat===c[0]).length;return`<button class="mc ${f===c[0]?'on':''} ${n?'ok':''}" data-act="matcat" data-v="${c[0]}"><span class="mc-ic ph-duotone ph-${c[2]}"></span><b>${c[1]}</b><small>${c[3]}</small><em>${n?n+'개':'비어 있음'}</em></button>`};
+ const tile=c=>{const n=M.filter(m=>m.cat===c[0]).length;return`<button class="mc ${f===c[0]?'on':''} ${n?'ok':''}" data-act="matcat" data-v="${c[0]}"><span class="mc-ic"><span class="ph-duotone ph-${c[2]}"></span></span><b>${c[1]}</b><small>${c[3]}</small><em>${n?n+'개':'비어 있음'}</em></button>`};
  const row=(m,i)=>{const c=MATC[m.cat]||MATC.etc,img=(m.type||'').startsWith('image');
   return`<div class="mf" style="--i:${i}"><span class="mf-th" ${img&&!m.sample?`data-th="${m.id}"`:''}><span class="ph-duotone ph-${m.link?'link':c[2]}"></span></span>
   <span class="mf-t" data-act="matopen" data-v="${m.id}"><b>${esc(m.name)}</b><small>${m.link?esc(m.link):fmtSize(m.size)} · ${fmtD(m.at).split(' ')[0]}${m.sample?' · 예시':''}</small></span>
