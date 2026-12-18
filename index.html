@@ -503,7 +503,7 @@ body{letter-spacing:-.025em}
 .brand.pk span{font:700 10.5px/1 Poppins,sans-serif;letter-spacing:.08em;color:var(--pri);background:var(--pri-s);border-radius:99px;padding:5px 8px 4px}
 
 /* top progress */
-.wz-top{background:rgba(255,255,255,.78);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid rgba(11,18,32,.06);padding:14px 32px;gap:40px;position:relative;z-index:2}
+.wz-top{background:rgba(255,255,255,.9);border-bottom:1px solid rgba(11,18,32,.06);padding:14px 32px;gap:40px;position:relative;z-index:2}
 .pgs{gap:7px}
 .pgs+.pgs::before{top:10px;height:1.5px;right:calc(50% + 13px);width:calc(100% - 26px);background:#E4E7EC}
 .pgs.full+.pgs.full::before,.pgs.full+.pgs.part::before{background:var(--ink)}
@@ -1053,16 +1053,16 @@ em.pl.ok{background:#e9f0ff;color:#0a3fb8}em.pl.done{background:#e8f6ee;color:#0
 .wz-nav .btn.demo .ph-duotone{font-size:18px}.wz-nav .btn.demo:hover{background:#dbe7ff;transform:translateY(-1px)}
 /* 질문지 미세 모션 — STEP 배지·현재 단계 원 */
 @keyframes ebFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes ebDot{0%{box-shadow:0 0 0 0 rgba(9,85,249,.45)}70%{box-shadow:0 0 0 7px rgba(9,85,249,0)}100%{box-shadow:0 0 0 0 rgba(9,85,249,0)}}
-@keyframes ebShine{0%{background-position:-120% 0}60%,100%{background-position:220% 0}}
+@keyframes ebDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.65}}
+@keyframes ebShine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(260%)}}
 @keyframes pgRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
 @keyframes pgBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-.gq-eb{position:relative;overflow:hidden;animation:ebFloat 3.2s ease-in-out infinite}
-.gq-eb::before{animation:ebDot 1.8s ease-out infinite}
-.gq-eb::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(9,85,249,.10) 50%,transparent 65%);background-size:200% 100%;animation:ebShine 3.6s ease-in-out 1s infinite;pointer-events:none}
-.pgs.on .pgc{animation:pgBob 2.4s ease-in-out infinite}
-.pgs.on .pgc::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--pri);animation:pgRing 2s ease-out infinite;pointer-events:none}
-.pgs.on b{animation:pgBob 2.4s ease-in-out infinite}
+.gq-eb{position:relative;overflow:hidden;will-change:transform;animation:ebFloat 3.2s ease-in-out infinite}
+.gq-eb::before{will-change:transform,opacity;animation:ebDot 1.8s ease-in-out infinite}
+.gq-eb::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(105deg,transparent,rgba(9,85,249,.10),transparent);transform:translateX(-100%);will-change:transform;animation:ebShine 3.6s ease-in-out 1s infinite;pointer-events:none}
+.pgs.on .pgc{will-change:transform;animation:pgBob 2.4s ease-in-out infinite}
+.pgs.on .pgc::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--pri);will-change:transform,opacity;animation:pgRing 2s ease-out infinite;pointer-events:none}
+.pgs.on b{will-change:transform;animation:pgBob 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gq-eb,.gq-eb::before,.gq-eb::after,.pgs.on .pgc,.pgs.on .pgc::after,.pgs.on b{animation:none}}
 /* 영업자료 v2 — 미팅 전/미팅 */
 .mt-top{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#0b1220,#1b2a4a);color:#fff;border-radius:18px;padding:18px 22px;margin-bottom:16px}
@@ -1367,7 +1367,7 @@ function qAns(c,si,qi){const g=WQ[si]&&WQ[si][qi];if(!g)return false;if(g.kind==
 function stAns(c,si){const L=WQ[si];if(!L)return '';const n=L.filter((_,qi)=>qAns(c,si,qi)).length;return n===L.length?'full':n?'part':''}
 function pgHTML(){const c=C(),now=STEPS.map((_,i)=>stAns(c,i));const h=`<nav class="pg">${STEPS.map((x,i)=>{const a=now[i],an=a==='full'&&pgPrev[i]!=null&&pgPrev[i]!=='full';
   return`<button class="pgs ${a} ${i===S.step?'on':''}" data-act="step" data-v="${i}" title="${x.t}"><span class="pgc ${an?'an':''}">${a==='full'?'✓':i+1}</span><b>${x.t}</b></button>`}).join('')}</nav>`;pgPrev=now;return h}
-function pgUpd(){const n=$('.pg');if(n)n.outerHTML=pgHTML();const d=$('.gq-dots'),c=C();if(d)d.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('done',qAns(c,S.step,j)))}
+function pgUpd(){const n=$('.pg');if(n){const t=document.createElement('div');t.innerHTML=pgHTML();const nb=t.firstChild.children,ob=n.children;if(nb.length!==ob.length)n.outerHTML=t.innerHTML;else[...nb].forEach((b,i)=>{const o=ob[i];if(o.className!==b.className)o.className=b.className;const oc=o.firstChild,bc=b.firstChild;if(oc.className!==bc.className)oc.className=bc.className;if(oc.textContent!==bc.textContent)oc.textContent=bc.textContent})}const d=$('.gq-dots'),c=C();if(d)d.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('done',qAns(c,S.step,j)))}
 function vWizard(){const st=STEPS[S.step];const wk=S.step+'.'+(WQ[S.step]?S.qi||0:0),wzan=lastStep!==wk;lastStep=wk;const fo=!!WQ[S.step];return`<div class="wz ${fo?'focus':''}">
  <header class="wz-top"><div class="brand pk"><img src="assets/pocket_logo.svg" alt="POCKET COMPANY"><span>CRM</span></div>
   ${pgHTML()}
