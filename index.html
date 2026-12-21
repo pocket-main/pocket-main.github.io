@@ -1775,14 +1775,16 @@ function stImport(){const c=C();const st=stagesOf(c);return`
  <div class="imp"><h4>② 고객 명단 (엑셀)</h4><p>엑셀에서 표를 복사해 붙여넣거나 CSV 파일을 올리세요. 첫 줄은 머리글이어야 합니다. (CSV는 「CSV UTF-8」로 저장)</p>
  <textarea class="inp" id="cpaste" placeholder="이름	연락처	유입	상태	신청일	메모&#10;홍길동	010-1234-5678	인스타	방문 예약	2026-12-01	주말 선호"></textarea>
  <div class="addrow"><button class="btn sm dark" data-act="cparse">열 읽기</button><label class="btn sm ghost">CSV 파일 선택<input type="file" accept=".csv,.txt,.tsv" id="cfile" style="display:none"></label></div>
- ${S.csv?vMap():''}
+ ${S.csv&&S.csv.src!=='sheet'?vMap():''}
  ${c.imported.customers?`<div class="callout" style="margin:12px 0 0">고객 <b>${c.imported.customers}명</b> 가져옴. <button class="btn xs ghost" data-act="cclear">가져온 고객 비우기</button></div>`:''}</div>
 
- <div class="imp"><h4>③ 직원 역할</h4><p>역할마다 볼 수 있는 범위를 정합니다.</p>
+ ${vSheet('③ ')}
+
+ <div class="imp"><h4>④ 직원 역할</h4><p>역할마다 볼 수 있는 범위를 정합니다.</p>
  <div class="ftable">${c.roles.map((r,i)=>`<div class="frow" style="grid-template-columns:1fr 1fr 34px"><input class="inp" data-b="roles.${i}.name" value="${esc(r.name)}"><select class="inp" data-b="roles.${i}.scope">${['전체','고객·통화·문자','담당 고객만','담당 반만','보고서만'].map(o=>`<option ${o===r.scope?'selected':''}>${o}</option>`).join('')}</select><button class="del" data-act="rdel" data-v="${i}">×</button></div>`).join('')}</div>
  <div class="addrow"><button class="btn sm ghost" data-act="radd">+ 역할 추가</button></div></div>
 
- <div class="imp"><h4>④ 광고 연결</h4><p>연결할 광고 매체를 켜면 포켓이 권한을 받아 광고비·성과를 자동으로 붙입니다.</p>
+ <div class="imp"><h4>⑤ 광고 연결</h4><p>연결할 광고 매체를 켜면 포켓이 권한을 받아 광고비·성과를 자동으로 붙입니다.</p>
  ${[['meta','메타 (인스타·페북)'],['naver','네이버 검색광고'],['daangn','당근'],['google','구글']].map(([k,t])=>`<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13.5px"><span class="switch"><input type="checkbox" data-b="ads.${k}" ${c.ads[k]?'checked':''}><i></i></span>${t}</label>`).join('')}
  <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
  <label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13.5px"><span class="switch"><input type="checkbox" data-b="ads.capi" ${c.ads.capi?'checked':''}><i></i></span>「${esc(c.activation||'성과 기준')}」·결제를 메타에 알려 광고 학습 (개인정보 미전송)</label>
@@ -1806,6 +1808,43 @@ function stReview(){const c=C();normCfg(c);const cyc=(CYCLE.find(x=>x.v===c.cycl
 
 function listEd(path,ph){const arr=get(C(),path)||[];return`<div class="opts">${arr.map((x,i)=>`<span class="tg">${esc(x)}<button data-act="ldel" data-p="${path}" data-v="${i}">×</button></span>`).join('')}</div>
  <div class="addrow"><input class="inp" style="height:34px;max-width:280px" id="la_${path.replace(/\./g,'_')}" placeholder="${ph}" data-enter="ladd" data-p="${path}"><button class="btn sm ghost" data-act="ladd" data-p="${path}">추가</button></div>`}
+
+/* ================= 구글시트 연동 (q48) ================= */
+function sheetUrls(u){u=(u||'').trim();const g=(u.match(/[#&?]gid=(\d+)/)||[])[1];let m=u.match(/\/spreadsheets\/d\/e\/([\w-]+)/);
+ if(m)return[`https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?output=csv${g?'&gid='+g:''}`];
+ m=u.match(/\/spreadsheets\/d\/([\w-]+)/);if(m)return[`https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv&gid=${g||0}`,`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv&headers=1&gid=${g||0}`];
+ return[u]}
+async function sheetFetch(u){if(!/^https:\/\//.test((u||'').trim()))throw new Error('url');let last;
+ for(const x of sheetUrls(u)){try{const r=await fetch(x+(x.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'});if(!r.ok){last=new Error('http');continue}
+  const t=await r.text();if(/^\s*<(!doctype|html)/i.test(t)){last=new Error('auth');continue}
+  const p=parseTable(t);if(p){p.head=p.head.map((h,i)=>h||('열'+(i+1)));const keep=p.head.map((h,i)=>!/^열\d+$/.test(h)||p.rows.some(r=>(r[i]||'').trim()));p.head=p.head.filter((h,i)=>keep[i]);p.rows=p.rows.map(r=>r.filter((v,i)=>keep[i]));p.map=p.head.map(h=>guessMap(h))}return p}catch(e){last=e}}
+ throw last||new Error('auth')}
+function sheetErr(e){return e&&e.message==='url'?'구글시트 주소(https://docs.google.com/...)를 넣어 주세요':'시트를 읽지 못했습니다 — 공유를 「링크가 있는 모든 사용자 · 뷰어」로 바꿔 주세요'}
+function custKey(o){const d=(o.phone||'').replace(/\D/g,'');return d.length>=8?'p'+d:o.name?'n'+o.name.trim():''}
+function hhmm(t){const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+function vSheet(num){const c=C(),sh=c.sheet&&c.sheet.map?c.sheet:null,cnt=S.customers.filter(x=>x.src==='sheet').length;
+ return`<div class="imp"><h4>${num||''}구글시트 연동 <small style="font-weight:500;color:var(--sub)">· 새 줄이 생기면 고객으로 자동 추가</small></h4>
+ <p>문의·신청이 쌓이는 구글시트(구글폼 응답 시트 포함) 주소를 붙여넣으세요. 시트 공유가 「링크가 있는 모든 사용자 · 뷰어」여야 읽을 수 있습니다. 탭이 여러 개면 해당 탭을 연 상태의 주소(#gid=)를 넣으세요.</p>
+ <div class="addrow" style="flex-wrap:nowrap"><input class="inp" id="shurl" style="height:36px;flex:1;min-width:0" placeholder="https://docs.google.com/spreadsheets/d/..." value="${esc((sh&&sh.url)||S.shUrl||'')}" data-enter="shload"><button class="btn sm dark" data-act="shload">${sh?'다시 연결':'불러오기'}</button></div>
+ ${sh?`<div class="callout" style="margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><b>연결됨</b> · 시트 고객 ${cnt}명 · 마지막 받기 ${sh.last?hhmm(sh.last):'—'}${sh.err?` · <span style="color:var(--bad)">${esc(sh.err)}</span>`:''}</span><span style="flex:1"></span>
+  <button class="btn xs ghost" data-act="shsync">지금 받기</button><button class="btn xs ghost" data-act="shauto">${sh.auto?'자동 받기 켜짐 (5분)':'자동 받기 꺼짐'}</button><button class="btn xs ghost" data-act="shoff">연결 끊기</button></div>`:''}
+ ${S.csv&&S.csv.src==='sheet'?vMap():''}
+ <p style="margin:10px 0 0;font-size:12px;color:var(--mute)">연락처가 든 시트는 링크를 아는 사람 누구나 볼 수 있게 됩니다. 시연은 이름·번호를 가린 사본으로 하세요. 가져온 고객은 이 브라우저에만 저장됩니다.</p></div>`}
+function addRows(rows,map,label,src){const st=stagesOf(C()),seen=new Set(S.customers.map(custKey).filter(Boolean));let n=0;
+ rows.forEach(r=>{const o={id:uid(),name:'',phone:'',ch:'',inAt:Date.now(),stage:st[0].n,data:{},calls:[],na:0,appt:null,memo:'',log:[]};if(src)o.src=src;
+  map.forEach((m,i)=>{const v=(r[i]||'').trim();if(!m||!v)return;
+   if(m==='@name')o.name=v;else if(m==='@phone'){o.phone=/^1\d{9}$/.test(v.replace(/\D/g,''))&&!/^0/.test(v)?'0'+v:v}else if(m==='@ch')o.ch=chFromText(v);else if(m==='@memo')o.memo=v;
+   else if(m==='@inAt'){const t=Date.parse(v.replace(/\.\s*/g,'-').replace(/-$/,'').replace(/오전\s*/,'').replace(/오후\s*(\d+)/,(a,h)=>String(+h%12+12)));if(!isNaN(t))o.inAt=t}
+   else if(m==='@stage'){const hit=st.find(s=>s.n===v)||st.find(s=>v.includes(s.n)||s.n.includes(v));o.stage=hit?hit.n:st[0].n;o._raw=v}
+   else o.data[m]=v});
+  if(!o.name&&!o.phone)return;const k=custKey(o);if(k&&seen.has(k))return;if(k)seen.add(k);
+  o.ch=o.ch||chFromText('');o.log.push({at:o.inAt,t:label+'에서 가져옴'+(o._raw?' · 기존 상태 「'+o._raw+'」':'')});delete o._raw;S.customers.push(o);n++});
+ return n}
+let shBusy=0;
+async function sheetSync(manual){const c=C();const sh=c&&c.sheet;if(!sh||!sh.url||!sh.map||shBusy)return;shBusy=1;
+ try{const r=await sheetFetch(sh.url);const n=addRows(r.rows,r.head.map(h=>sh.map[h]||''),'구글시트','sheet');sh.last=Date.now();sh.err='';if(n)C().imported.customers=(C().imported.customers||0)+n;save();
+  if(n||manual)render();if(n)toast('구글시트에서 새 고객 '+n+'명');else if(manual)toast('새로 들어온 고객이 없습니다')}
+ catch(e){sh.err='읽기 실패';save();if(manual){render();toast(sheetErr(e))}}finally{shBusy=0}}
 
 /* ================= CSV ================= */
 function parseTable(txt){txt=txt.replace(/^﻿/,'').trim();if(!txt)return null;
@@ -1905,7 +1944,7 @@ function vApp(){const c=C();const late=S.customers.filter(cu=>{const t=nextTodo(
  <label class="srch">${ico('search')}<input id="rq" placeholder="이름·연락처 검색" value="${esc(S.q||'')}"></label>
  <nav class="nav">${navHtml(pages,late)}</nav>
  <div class="foot">${pfCard()}</div></aside>
- <main class="main"><div class="top" ${S.page==='home'?'hidden':''}><h1>${cur[1]}</h1><div class="r">${S.page==='cust'||S.page==='pipe'?`<input class="search" id="q" placeholder="이름·연락처 검색" value="${esc(S.q||'')}">`:''}<button class="btn pri sm" data-act="newcust">+ 고객 등록</button></div></div>
+ <main class="main"><div class="top" ${S.page==='home'?'hidden':''}><h1>${cur[1]}</h1><div class="r">${S.page==='cust'||S.page==='pipe'?`<input class="search" id="q" placeholder="이름·연락처 검색" value="${esc(S.q||'')}">`:''}${(S.page==='cust'||S.page==='pipe')&&c.sheet&&c.sheet.map?`<button class="btn ghost sm" data-act="shsync" title="마지막 받기 ${c.sheet.last?hhmm(c.sheet.last):'—'}">시트 받기</button>`:''}<button class="btn pri sm" data-act="newcust">+ 고객 등록</button></div></div>
  <div class="page ${anim?'anim':''}">${({home:pHome,seg:pSeg,dash:pDash,cust:pCust,pipe:pPipe,care:pCare,cal:pCal,sms:pSms,mat:pMat,set:pSet})[S.page]()}</div></main></div>`}
 
 function hbSig(){const by=bySeg(),late=S.customers.filter(x=>{const t=nextTodo(x);return t&&t.late}).length,risk=by.risk.length+by.dormant.length;
@@ -1926,7 +1965,7 @@ function navHtml(pages,late){const by=bySeg();
   ${open===g.k?`<div class="rs">${segs.map(s=>{const v=by[s.k].length;return`<a class="${S.sel===s.k?'on':''}" data-act="navs" data-v="${s.k}"><span>${esc(s.k==='exp'?'결제 전':s.t)}</span><b class="${s.tone&&v?s.tone:''}">${v}</b></a>`}).join('')}</div>`:''}`}).join('');
  return`${it('home')}${it('cust')}${it('pipe')}${it('cal')}${it('sms')}${it('mat')}<div class="lab"><span>고객 상태</span><span>${S.customers.length}</span></div>${grp}<div class="lab"><span>관리</span></div>${it('care')}${it('dash')}${it('set')}`}
 function selTitle(){const s=S.sel||'g:lead';return s.startsWith('g:')?(GROUPS.find(g=>g.k===s.slice(2))||GROUPS[0]).t:segName(s)}
-function emptyCTA(){return`<div class="emptycta"><b>아직 고객이 없습니다</b>광고 신청이 연결되면 자동으로 들어오고, 쓰던 명단은 엑셀로 가져올 수 있습니다.<div><button class="btn sm pri" data-act="newcust">+ 고객 등록</button><button class="btn sm ghost" data-act="gostep" data-v="9">엑셀 명단 가져오기</button><button class="btn sm ghost" data-act="reseed">예시 고객으로 보기</button></div></div>`}
+function emptyCTA(){return`<div class="emptycta"><b>아직 고객이 없습니다</b>광고 신청이 연결되면 자동으로 들어오고, 쓰던 명단은 엑셀로 가져올 수 있습니다.<div><button class="btn sm pri" data-act="newcust">+ 고객 등록</button><button class="btn sm ghost" data-act="gostep" data-v="9">엑셀 명단 가져오기</button><button class="btn sm ghost" data-act="page" data-v="set">구글시트 연결</button><button class="btn sm ghost" data-act="reseed">예시 고객으로 보기</button></div></div>`}
 function custRows(list,showSeg){return list.map(x=>{const t=nextTodo(x),b=x.buys||[];return`<tr class="rw" data-act="cust" data-v="${x.id}">${showSeg?`<td>${segBadge(segOf(x))}</td>`:''}<td class="nm">${esc(x.name)}</td><td class="num" style="font-size:13px">${esc(x.phone)}</td><td>${chLabel(x.ch)}</td><td>${esc(x.stage)}</td><td style="color:var(--sub)">${dAgo(lastAct(x))}</td><td>${b.length?b.length+'회 · '+krw(b.reduce((a,y)=>a+(+y.amt||0),0)):'—'}</td><td>${t?`<span style="color:${t.late?'var(--bad)':'var(--ink)'};font-weight:${t.late?700:500}">${esc(t.t)}</span>`:'<span style="color:var(--mute)">—</span>'}</td></tr>`}).join('')}
 function pSeg(){const c=C(),by=bySeg(),sel=S.sel||'g:lead',isG=sel.startsWith('g:'),gk=isG?sel.slice(2):segInfo(sel).g,g=GROUPS.find(x=>x.k===gk)||GROUPS[0],segs=SEGS.filter(s=>s.g===gk);
  const lateOf=t=>t&&t.late?1:0;
@@ -2289,6 +2328,7 @@ function pSms(){smsSeed();const c=C(),ST=smsStages(),pick=S.smsStage&&ST.some(s=
  return`<div class="hb sm2"><div class="hb-card sf-card"><div class="hd"><div><h3>단계별 문자</h3><div class="hint">단계를 누르면 그 단계 고객과 문자 발송 여부가 나옴</div></div></div>${flow}</div><div class="sp-g">${list}${prev}</div>${allB}</div>`}
 function pSet(){const c=C();const rows=(i,t,body)=>`<div class="card"><div class="card-h"><h3>${t}</h3><button class="btn xs ghost" data-act="gostep" data-v="${i}">수정</button></div><div class="card-b">${body}</div></div>`;const li=(a,b)=>`<div class="pv-li"><span>${a}</span><b>${b}</b></div>`;
  return`<div class="setg">
+ <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>고객 데이터 연동</h3></div><div class="card-b">${vSheet('')}</div></div>
  ${rows(0,'회사',li('CRM 이름',esc(c.company.app))+li('업종',esc(c.company.industry)))}
  ${rows(1,'유입 채널',onCh().map(ch=>li(chLabel(ch.key),esc(ch.method))).join(''))}
  ${rows(2,'고객 카드 항목',`<div class="pv-stages">${c.fields.map(f=>`<span>${esc(f.label)}${f.sens?' <span class="ph-duotone ph-lock-simple"></span>':''}</span>`).join('')}</div>`)}
@@ -2406,7 +2446,10 @@ const ACT={
  stype(el){const order=['open','key','won','hold','lost'];const s=C().stages[+el.dataset.v];s.t=order[(order.indexOf(s.t)+1)%order.length];save();render()},
  cparse(){const r=parseTable($('#cpaste').value);if(!r||!r.rows.length)return toast('머리글 + 1줄 이상 필요합니다');S.csv=r;render()},
  ccancel(){S.csv=null;render()},
- cimport(){const cs=S.csv,st=stagesOf(C());let n=0;if(S.customers.some(x=>x.sample))S.customers=[];
+ cimport(){const cs=S.csv;if(S.customers.some(x=>x.sample))S.customers=[];const isSh=cs.src==='sheet';const n=addRows(cs.rows,cs.map,isSh?'구글시트':'엑셀',isSh?'sheet':'');
+  if(isSh)C().sheet={url:cs.url,map:Object.fromEntries(cs.head.map((h,i)=>[h,cs.map[i]])),auto:true,last:Date.now(),err:''};
+  C().imported.customers=(C().imported.customers||0)+n;S.csv=null;save();render();toast(n+'명을 가져왔습니다'+(isSh?' · 시트 자동 받기 켜짐':''))},
+ _cimportOld(){const cs=S.csv,st=stagesOf(C());let n=0;
   cs.rows.forEach(r=>{const o={id:uid(),name:'',phone:'',ch:'',inAt:Date.now(),stage:st[0].n,data:{},calls:[],na:0,appt:null,memo:'',log:[]};
    cs.map.forEach((m,i)=>{const v=(r[i]||'').trim();if(!m||!v)return;
     if(m==='@name')o.name=v;else if(m==='@phone')o.phone=v;else if(m==='@ch')o.ch=chFromText(v);else if(m==='@memo')o.memo=v;
@@ -2416,6 +2459,11 @@ const ACT={
    if(!o.name&&!o.phone)return;o.ch=o.ch||chFromText('');o.log.push({at:o.inAt,t:'엑셀에서 가져옴'+(o._raw?' · 기존 상태 「'+o._raw+'」':'')});delete o._raw;S.customers.push(o);n++});
   C().imported.customers=(C().imported.customers||0)+n;S.csv=null;save();render();toast(n+'명을 가져왔습니다')},
  cclear(){S.customers=S.customers.filter(x=>x.sample);C().imported.customers=0;save();render()},
+ async shload(){const u=($('#shurl')||{}).value||'';S.shUrl=u;const b=document.querySelector('[data-act=shload]');if(b){b.disabled=true;b.textContent='읽는 중…'}
+  try{const r=await sheetFetch(u);if(!r||!r.rows.length){render();return toast('시트에 머리글 + 1줄 이상 필요합니다')}r.src='sheet';r.url=u.trim();S.csv=r;render()}catch(e){render();toast(sheetErr(e))}},
+ shsync(){sheetSync(true)},
+ shauto(){const sh=C().sheet;if(!sh)return;sh.auto=!sh.auto;save();render()},
+ shoff(){if(!document.getElementById('shoffc')){const el=document.querySelector('[data-act=shoff]');el.textContent='한 번 더 누르면 끊기 (고객은 유지)';el.id='shoffc';return}delete C().sheet;save();render();toast('시트 연결을 끊었습니다')},
  radd(){C().roles.push({name:'새 역할',scope:'담당 고객만'});save();render()},
  rdel(el){C().roles.splice(+el.dataset.v,1);save();render()},
  build(){if(!S.customers.length)seed();else if(C().appt.mode==='session'&&!C().appt.sessions.length){const k=S.customers;seed();S.customers=k}
@@ -2564,6 +2612,8 @@ if(S.cfg&&!S.cfg.care){S.cfg.care=defaultCare();}
 if(S.cfg)normCfg(S.cfg);
 if(/demo=/.test(location.hash)&&S.view==='wizard'&&S.cfg&&!S.cfg.ex)asExample(S.cfg);
 render();
+setTimeout(()=>{const c=S.cfg;if(S.view==='app'&&c&&c.sheet&&c.sheet.auto)sheetSync(false)},1500);
+setInterval(()=>{const c=S.cfg;if(S.view==='app'&&c&&c.sheet&&c.sheet.auto&&!document.hidden)sheetSync(false)},300000);
 /* 홈 일별 추이 — 허브와 같은 십자선 툴팁 */
 document.addEventListener('mousemove',e=>{const svg=e.target.closest&&e.target.closest('.hb-trend');const open=document.querySelector('.hb-tip[style*="opacity: 1"]');
  if(!svg||!window.HB){if(open){open.style.opacity=0;const s=open.parentNode.querySelector('.hb-trend');if(s)s.querySelectorAll('.tg,.tdk,.tdp').forEach(el=>el.setAttribute('opacity',0))}return}
