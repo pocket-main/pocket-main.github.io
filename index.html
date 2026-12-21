@@ -1193,6 +1193,27 @@ button:focus-visible,a:focus-visible,[data-act]:not(input):not(select):not(texta
 .wz-nav .btn.demo{background:#fff;color:var(--brand);border:1px solid var(--line)}
 .wz-nav .btn.demo:hover{background:var(--surface-alt)}
 .gq-eb{box-shadow:none}
+
+/* 좌측 레일 접기 (q47) */
+.rail.hr .brand .rl-tg{margin-left:auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#7d89a8;background:none;border:0;cursor:pointer;font-size:16px;transition:background .15s,color .15s}
+.rail.hr .brand .rl-tg:hover{background:var(--rail2);color:#fff}
+.app.rmin{grid-template-columns:78px minmax(0,1fr)}
+.rmin .rail.hr .brand{justify-content:center;padding:0 14px 0 0}
+.rmin .rail.hr .brand img{display:none}
+.rmin .rail.hr .brand .rl-tg{margin:0;transform:rotate(180deg)}
+.rmin .rail.hr .srch,.rmin .rail.hr .lab,.rmin .rail.hr .hsn{display:none}
+.rmin .rail.hr .ri{justify-content:center;padding:0;gap:0}
+.rmin .rail.hr .ri.on{padding-right:14px}
+.rmin .rail.hr .ri>span:not(.ph-duotone),.rmin .rail.hr .ri b{display:none}
+.rmin .rail.hr .ri .ph-duotone{font-size:18px}
+.rmin .rail.hr .ri em{position:absolute;top:2px;right:6px;padding:0 4px;font-size:9px;line-height:14px}
+.rmin .rail.hr .ri.on em{right:20px}
+.rmin .rail.hr .cl{justify-content:center;padding:9px 0}
+.rmin .rail.hr .cl .tx,.rmin .rail.hr .cl .n{display:none}
+.rmin .rail.hr .foot{padding:12px 0 0}
+.rmin .pf{justify-content:center;padding:6px 0!important;background:none!important}
+.rmin .rail .pf-t,.rmin .rail .pf>i{display:none!important}
+.rmin .pf-pop{position:fixed;left:104px;right:auto;bottom:24px;width:260px}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -1880,7 +1901,7 @@ let lastPage=null;
 function vApp(){const c=C();const late=S.customers.filter(cu=>{const t=nextTodo(cu);return t&&t.late}).length;
  const pages=PAGES.filter(p=>p[0]!=='cal'||c.appt.mode!=='none');
  const cur=S.page==='seg'?['seg',selTitle()]:(pages.find(p=>p[0]===S.page)||pages[0]);S.page=cur[0];const pk=S.page+(S.page==='seg'?S.sel:''),anim=lastPage!==pk;lastPage=pk;
- return`<div class="app"><aside class="rail hr"><div class="brand"><img src="assets/pocket_wh.svg" alt="POCKET COMPANY"><span>CRM</span></div>
+ return`<div class="app ${S.railMin?'rmin':''}"><aside class="rail hr"><div class="brand"><img src="assets/pocket_wh.svg" alt="POCKET COMPANY"><button type="button" class="rl-tg" data-act="railtg" title="${S.railMin?'메뉴 펼치기':'메뉴 접기'}" aria-label="${S.railMin?'메뉴 펼치기':'메뉴 접기'}"><span class="ph-duotone ph-caret-double-left"></span></button></div>
  <label class="srch">${ico('search')}<input id="rq" placeholder="이름·연락처 검색" value="${esc(S.q||'')}"></label>
  <nav class="nav">${navHtml(pages,late)}</nav>
  <div class="foot">${pfCard()}</div></aside>
@@ -1898,7 +1919,7 @@ function pfCard(){const c=C(),nm=c.company.name||'우리 회사',mk=c.company.na
 function navHtml(pages,late){const by=bySeg();
  const L={home:['홈','house'],cust:['전체 고객','book'],pipe:['파이프라인','kanban'],cal:['캘린더','cal'],sms:['문자','chat'],mat:['영업자료','folder'],care:['고객 관리','heart'],dash:['리포트','bars'],set:['설정','gear']};
  const em={cust:late?`<em class="hot">${late}</em>`:'',care:by.risk.length+by.dormant.length?`<em class="warn">${by.risk.length+by.dormant.length}</em>`:''};
- const it=k=>{const p=pages.find(x=>x[0]===k);if(!p)return'';const [t,ic]=L[k]||[p[1],''];return`<a class="ri ${S.page===k?'on':''}" data-act="page" data-v="${k}">${ico(ic)}<span>${t}</span>${em[k]||''}</a>`};
+ const it=k=>{const p=pages.find(x=>x[0]===k);if(!p)return'';const [t,ic]=L[k]||[p[1],''];return`<a class="ri ${S.page===k?'on':''}" data-act="page" data-v="${k}" title="${t}">${ico(ic)}<span>${t}</span>${em[k]||''}</a>`};
  const open=S.page==='seg'?(S.sel.startsWith('g:')?S.sel.slice(2):segInfo(S.sel).g):null;
  const grp=GROUPS.map(g=>{const segs=SEGS.filter(s=>s.g===g.k),n=segs.reduce((a,s)=>a+by[s.k].length,0),on=S.page==='seg'&&S.sel==='g:'+g.k;
   return`<a class="ri g ${on?'on':''} ${open===g.k?'op':''}" data-act="navg" data-v="${g.k}"><i class="gd" style="background:${GCOLOR[g.k]}"></i><span>${g.t}</span><b>${n}</b></a>
@@ -2415,6 +2436,7 @@ const ACT={
  hr(el){S.hr=+el.dataset.v;S.hrOpen=0;save();render()},
  hrpop(el){S.hrOpen=!S.hrOpen;render()},
  pfop(){S.pfOpen=!S.pfOpen;render()},
+ railtg(){S.railMin=!S.railMin;S.pfOpen=0;save();render()},
  calv(el){S.calV=el.dataset.v;S.calOff=0;save();render()},
  calnav(el){const v=+el.dataset.v;S.calOff=v?(S.calOff||0)+v:0;save();render()},
  calday(){S.calV='list';S.calOff=0;save();render()},
