@@ -1093,6 +1093,39 @@ em.pl.ok{background:#e9f0ff;color:#0a3fb8}em.pl.done{background:#e8f6ee;color:#0
 .mf-t{flex:1;min-width:0;cursor:pointer}.mf-t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mf-t:hover b{color:var(--h-blue)}.mf-t small{font-size:11px;color:var(--h-ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .mf-cat{height:28px;border:1px solid var(--h-line);border-radius:8px;font-size:11.5px;padding:0 6px;background:#fff;color:var(--h-ink2,#344054);max-width:150px}
 .anim .mf,.anim .mc{animation:rise var(--t2) var(--e-std) both;animation-delay:calc(150ms + var(--i,0) * 30ms)}
+/* 질문지 실시간 CRM 미리보기 */
+.wz.focus{grid-template-columns:minmax(0,1fr) 460px}
+.wz-live{border-left:1px solid var(--line);background:linear-gradient(180deg,#f7f9fc,#eef2f8);overflow:auto;padding:26px 24px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:1100px){.wz.focus{grid-template-columns:minmax(0,1fr)}.wz-live{display:none}}
+.lp-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink)}.lp-h em{margin-left:auto;font:700 12px Poppins;color:#0955F9;font-style:normal}
+.lp-dot{width:7px;height:7px;border-radius:50%;background:#12b886;box-shadow:0 0 0 3px rgba(18,184,134,.18)}
+.lp-win{border-radius:14px;background:#fff;box-shadow:0 24px 48px -28px rgba(11,18,32,.35),0 0 0 1px rgba(11,18,32,.06);overflow:hidden}
+.lp-bar{display:flex;align-items:center;gap:5px;padding:8px 10px;background:#f3f5f8;border-bottom:1px solid #e6eaf0}.lp-bar i{width:7px;height:7px;border-radius:50%;background:#d6dbe3}
+.lp-bar span{margin-left:8px;flex:1;font:500 10.5px Poppins,"Pretendard Variable",sans-serif;color:#667085;background:#fff;border-radius:6px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-app{display:flex}
+.lp-rail{width:44px;flex:none;background:#0b1220;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.lp-rail>b{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:12px;margin-bottom:6px;transition:background .3s}
+.lp-rail>span{width:30px;height:28px;border-radius:8px;display:grid;place-items:center;color:#7d8aa3;font-size:16px}.lp-rail>span.on{background:rgba(255,255,255,.1);color:#fff}
+.lp-main{flex:1;min-width:0;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f6f8fb}
+.lp-t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lp-t small{font-size:10.5px;color:#667085}
+.lp-sec{font-size:10px;font-weight:800;color:#98a2b3}
+.lp-fn{display:flex;gap:4px}.lp-st{flex:1;min-width:0;background:#fff;border:1px solid #e6eaf0;border-radius:8px;padding:6px 6px 5px}
+.lp-st small{display:block;font-size:9px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lp-st b{font:700 13px Poppins}
+.lp-st.key{border-color:color-mix(in srgb,var(--c) 40%,#fff)}.lp-st.won{background:var(--c);border-color:var(--c);color:#fff}.lp-st.won small{color:rgba(255,255,255,.8)}
+.lp-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lp-card{background:#fff;border:1px solid #e6eaf0;border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:5px}
+.lp-ch{display:grid;grid-template-columns:52px 1fr 16px;align-items:center;gap:5px;font-size:9.5px}.lp-ch span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#344054}
+.lp-ch i{height:5px;border-radius:3px;background:#eef2f7;position:relative;overflow:hidden}.lp-ch i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--c);border-radius:3px}.lp-ch b{font:600 9.5px Poppins;text-align:right}
+.lp-ph{font-size:9.5px;color:#98a2b3;padding:8px 0}
+.lp-pp{display:flex;align-items:center;gap:5px;font-size:9.5px}.lp-av{width:16px;height:16px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;font-size:8px;font-weight:700;color:#475467}
+.lp-pp em{margin-left:auto;font-style:normal;font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:4px;background:#f2f4f7;color:#667085;max-width:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lp-pp em.won{background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+.lp-chk{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lp-chk>span{display:flex;align-items:center;gap:6px;font-size:12px;color:#98a2b3;background:#fff;border:1px solid #e6eaf0;border-radius:10px;padding:8px 10px}
+.lp-chk>span .ph-duotone{font-size:16px}.lp-chk>span.ok{color:var(--ink);border-color:#cfe9dc}.lp-chk>span.ok .ph-duotone{color:#12A150}
+.lp-note{font-size:11px;color:#98a2b3;margin:0;text-align:center}
+@keyframes lpHit{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes lpGlow{0%{opacity:.9}100%{opacity:0}}
+.lp-hit{position:relative;animation:lpHit .45s cubic-bezier(.2,.8,.2,1)}
+.lp-hit::before{content:"";position:absolute;inset:-3px;border-radius:9px;background:rgba(9,85,249,.16);pointer-events:none;animation:lpGlow .9s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.lp-hit,.lp-hit::before{animation:none}}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -1310,7 +1343,7 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 function render(){
  const r=$('#root');
  if(S.view==='welcome'||!S.cfg){S.cfg=blankCfg();S.customers=[];S.view='wizard';S.step=0;S.qi=0;save()}
- if(S.view==='wizard')r.innerHTML=vWizard();
+ if(S.view==='wizard'){r.innerHTML=vWizard();const lp=$('#lp');if(lp)lpFlash(lp)}
  else if(S.view==='done')r.innerHTML=vDone();
  else r.innerHTML=vApp();
  if(S.open)openCust(S.open,true);
@@ -1367,7 +1400,7 @@ function qAns(c,si,qi){const g=WQ[si]&&WQ[si][qi];if(!g)return false;if(g.kind==
 function stAns(c,si){const L=WQ[si];if(!L)return '';const n=L.filter((_,qi)=>qAns(c,si,qi)).length;return n===L.length?'full':n?'part':''}
 function pgHTML(){const c=C(),now=STEPS.map((_,i)=>stAns(c,i));const h=`<nav class="pg">${STEPS.map((x,i)=>{const a=now[i],an=a==='full'&&pgPrev[i]!=null&&pgPrev[i]!=='full';
   return`<button class="pgs ${a} ${i===S.step?'on':''}" data-act="step" data-v="${i}" title="${x.t}"><span class="pgc ${an?'an':''}">${a==='full'?'✓':i+1}</span><b>${x.t}</b></button>`}).join('')}</nav>`;pgPrev=now;return h}
-function pgUpd(){const n=$('.pg');if(n){const t=document.createElement('div');t.innerHTML=pgHTML();const nb=t.firstChild.children,ob=n.children;if(nb.length!==ob.length)n.outerHTML=t.innerHTML;else[...nb].forEach((b,i)=>{const o=ob[i];if(o.className!==b.className)o.className=b.className;const oc=o.firstChild,bc=b.firstChild;if(oc.className!==bc.className)oc.className=bc.className;if(oc.textContent!==bc.textContent)oc.textContent=bc.textContent})}const d=$('.gq-dots'),c=C();if(d)d.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('done',qAns(c,S.step,j)))}
+function pgUpd(){lpUpd();const n=$('.pg');if(n){const t=document.createElement('div');t.innerHTML=pgHTML();const nb=t.firstChild.children,ob=n.children;if(nb.length!==ob.length)n.outerHTML=t.innerHTML;else[...nb].forEach((b,i)=>{const o=ob[i];if(o.className!==b.className)o.className=b.className;const oc=o.firstChild,bc=b.firstChild;if(oc.className!==bc.className)oc.className=bc.className;if(oc.textContent!==bc.textContent)oc.textContent=bc.textContent})}const d=$('.gq-dots'),c=C();if(d)d.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('done',qAns(c,S.step,j)))}
 function vWizard(){const st=STEPS[S.step];const wk=S.step+'.'+(WQ[S.step]?S.qi||0:0),wzan=lastStep!==wk;lastStep=wk;const fo=!!WQ[S.step];return`<div class="wz ${fo?'focus':''}">
  <header class="wz-top"><div class="brand pk"><img src="assets/pocket_logo.svg" alt="POCKET COMPANY"><span>CRM</span></div>
   ${pgHTML()}
@@ -1376,8 +1409,29 @@ function vWizard(){const st=STEPS[S.step];const wk=S.step+'.'+(WQ[S.step]?S.qi||
   <div class="wz-nav"><div class="wz-nl"><button class="btn ghost" data-act="prev" ${S.step===0?'disabled':''}>← 이전</button><button class="btn demo" data-act="demogo"><span class="ph-duotone ph-play-circle"></span>데모 버전 사용하기</button></div>
   <span style="font-size:12.5px;color:var(--mute)">${S.step+1} / ${STEPS.length}</span>
   ${S.step<STEPS.length-1?`<button class="btn pri" data-act="next">다음 →</button>`:`<button class="btn pri" data-act="submit">제출하기 ✦</button>`}</div></main>
- <aside class="wz-prev" id="pv">${vPreview()}</aside></div>`}
+ ${fo?`<aside class="wz-live" id="lp">${vLive()}</aside>`:`<aside class="wz-prev" id="pv">${vPreview()}</aside>`}</div>`}
 
+/* ───────── 질문지 오른쪽 — 답하는 대로 만들어지는 CRM 미리보기 ───────── */
+let lpPrev={};
+function vLive(){const c=C(),co=c.company,nm=(co.name||'').trim(),app=(co.app||'').trim()||(nm?nm+' CRM':'우리 회사 CRM'),col=co.color||'#0955F9';
+ const st=stagesOf(c).filter(s=>s.t!=='lost').slice(0,6),ch=onCh().slice(0,4),cal=c.appt&&c.appt.mode!=='none';
+ const cnt=st.map((_,i)=>Math.max(1,Math.round(48*Math.pow(.58,i)))),chN=ch.map((_,i)=>[18,11,7,4][i]),chMax=Math.max(1,...chN);
+ const nav=[['house','홈'],['users','고객'],['kanban','파이프라인'],...(cal?[['calendar-check','캘린더']]:[]),['chat-circle-dots','문자'],['chart-bar','리포트']];
+ const ppl=[['김민준',0],['이서연',1],['박지호',2],['최유나',Math.min(3,st.length-1)]].filter(p=>st[p[1]]);
+ const done=[[!!nm,'회사 이름'],[!!co.industry,'업종'],[ch.length>0,'유입 채널'],[!!c.activation||!!c.stages,'전환 목표·단계'],[cal,'예약·캘린더'],[(c.fields||[]).length>3,'고객 카드 항목']],pct=Math.round(done.filter(d=>d[0]).length/done.length*100);
+ return`<div class="lp-h"><span class="lp-dot"></span>내 CRM 실시간 미리보기<em>${pct}%</em></div>
+ <div class="lp-win" style="--c:${esc(col)}"><div class="lp-bar"><i></i><i></i><i></i><span data-k="url">crm.pocket/${esc(nm||'my-company')}</span></div>
+  <div class="lp-app"><nav class="lp-rail"><b data-k="logo" style="background:${esc(col)}">${esc((nm||app)[0]||'C')}</b>${nav.map((n,i)=>`<span class="${i?'':'on'}" data-k="nav${n[0]}" title="${n[1]}"><span class="ph-duotone ph-${n[0]}"></span></span>`).join('')}</nav>
+  <div class="lp-main"><div class="lp-t"><b data-k="app">${esc(app)}</b><small data-k="ind">${esc(co.industry||'업종')} · 고객 ${cnt[0]}명</small></div>
+   <div class="lp-sec">문의부터 ${esc(c.activation||'성과')}까지</div>
+   <div class="lp-fn">${st.map((s,i)=>`<div class="lp-st ${s.t}" data-k="st${i}${s.n}"><small>${esc(s.n)}</small><b>${cnt[i]}</b></div>`).join('')}</div>
+   <div class="lp-2"><div class="lp-card"><div class="lp-sec">유입 채널</div>${ch.length?ch.map((x,i)=>`<div class="lp-ch" data-k="ch${x.key}"><span>${esc(chLabel(x.key))}</span><i style="--w:${Math.round(chN[i]/chMax*100)}%"></i><b>${chN[i]}</b></div>`).join(''):'<div class="lp-ph">채널을 고르면 여기 생김</div>'}</div>
+   <div class="lp-card"><div class="lp-sec">최근 고객</div>${ppl.map(p=>`<div class="lp-pp"><span class="lp-av">${p[0][0]}</span><span>${p[0]}</span><em class="${st[p[1]].t}">${esc(st[p[1]].n)}</em></div>`).join('')}</div></div>
+  </div></div></div>
+ <div class="lp-chk">${done.map((d,i)=>`<span class="${d[0]?'ok':''}" data-k="chk${i}${d[0]}"><span class="ph-duotone ph-${d[0]?'check-circle':'circle-dashed'}"></span>${d[1]}</span>`).join('')}</div>
+ <p class="lp-note">답할 때마다 오른쪽 CRM이 바로 바뀝니다 · 숫자는 예시</p>`}
+function lpUpd(){const p=$('#lp');if(!p)return;p.innerHTML=vLive();lpFlash(p)}
+function lpFlash(p){const nx={};p.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k,v=e.textContent+'|'+e.getAttribute('style');nx[k]=v;if(lpPrev.__init&&lpPrev[k]!==v){e.classList.remove('lp-hit');void e.offsetWidth;e.classList.add('lp-hit')}});nx.__init=1;lpPrev=nx}
 function vPreview(){const c=C(),st=stagesOf(c);return`<div class="pv-h"><span>완성될 CRM 예상 구성</span><span style="color:var(--pri)">답변 기준</span></div>
  <div class="pv-app"><div class="pv-top"><i style="background:${esc(c.company.color)}">${esc((c.company.app||'C')[0])}</i>${esc(c.company.app||'(CRM 이름)')}</div>
  <div class="pv-sec"><h5>진행 단계 ${c.stages?'<span class="badge b-ok" style="height:18px">가져옴</span>':'<span style="color:var(--mute)">(답변으로 자동 생성)</span>'}</h5><div class="pv-stages">${st.map(s=>`<span class="${s.t}">${esc(s.n)}</span>`).join('')}</div></div>
