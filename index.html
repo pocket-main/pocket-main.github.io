@@ -2554,4 +2554,39 @@ document.addEventListener('mousemove',e=>{const svg=e.target.closest&&e.target.c
  tip.style.opacity=1;tip.style.left=(px+tip.offsetWidth+20>cb.width?px-tip.offsetWidth-14:px+14)+'px';tip.style.top=Math.max(8,py-tip.offsetHeight/2)+'px'});
 document.addEventListener('click',e=>{if(S.pfOpen&&!(e.target.closest&&e.target.closest('.pf-w'))){S.pfOpen=0;render()}if(S.hrOpen&&!(e.target.closest&&e.target.closest('.hb-dd'))){S.hrOpen=0;render()}});
 
+</script>
+<script>
+/* 가이드 적용 표시 모드: 주소에 ?mark=1 (q43) */
+(function(){if(!/[?&]mark\b/.test(location.search))return;
+const CAT=[
+['.btn','버튼','모서리 5 하나로 통일 · 다음=파랑 · 제출=진회색 · 비활성=회색 채움'],
+['.inp,.gq-box','입력창','모서리 5 · 클릭하면 파란 테두리만(번짐 제거)'],
+['.start,.gb,.hkc,.hf,.hb-kpi,.hb-card,.mt-c,.mc,.sc,.box,.sm-tp,.kc,.lp-win','카드','모서리 12 · 그림자 대신 1px 선 · 마우스 올려도 안 뜸'],
+['.badge,.st','태그·배지','누를 수 없는 표시는 모서리 3 사각'],
+['.mt-top,.sf-b.hf.goal,.hero h1 em,.fn .bar i,.fz-drop,.wz-live,.gb.on>i','단색화','그라디언트 채움 → 단색'],
+['.ph-lock-simple,.jr-i>i,.start .ic','아이콘','이모지 → 아이콘 세트']];
+const N='①②③④⑤⑥';
+const st=document.createElement('style');
+st.textContent=CAT.map(c=>c[0].split(',').map(x=>'.pxmark '+x).join(','))+'{outline:2px solid #FF2929!important;outline-offset:2px}'
++'#pxm{position:fixed;inset:0;pointer-events:none;z-index:9998}'
++'#pxm b{position:fixed;background:#FF2929;color:#fff;font:700 11px/16px "Pretendard Variable",sans-serif;padding:1px 6px;border-radius:3px;white-space:nowrap;letter-spacing:-.02em}'
++'#pxl{position:fixed;left:16px;bottom:96px;z-index:9999;width:300px;background:#fff;border:2px solid #FF2929;border-radius:12px;padding:12px 14px;font:500 12px/1.5 "Pretendard Variable",sans-serif;color:#000;letter-spacing:-.02em}'
++'#pxl h5{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:13px;font-weight:700;color:#D21A1A}'
++'#pxl h5 button{font:600 11px sans-serif;color:#6C6C6C;border:1px solid #E8E8E8;border-radius:5px;padding:2px 8px;background:#fff;cursor:pointer}'
++'#pxl li{list-style:none;margin:3px 0}#pxl ul{margin:0;padding:0}#pxl li i{font-style:normal;color:#D21A1A;font-weight:700;margin-right:4px}'
++'#pxl p{margin:8px 0 0;padding-top:8px;border-top:1px solid #F0F0F0;color:#6C6C6C}#pxl.min ul,#pxl.min p{display:none}';
+document.head.appendChild(st);
+document.documentElement.classList.add('pxmark');
+const ov=document.createElement('div');ov.id='pxm';
+const lg=document.createElement('div');lg.id='pxl';
+lg.innerHTML='<h5>빨간 테두리 = 디자인 가이드 적용<button type="button">접기</button></h5><ul>'+CAT.map((c,i)=>'<li><i>'+N[i]+' '+c[1]+'</i>'+c[2]+'</li>').join('')+'</ul><p>테두리로 못 그리는 것: 화면 전체의 파랑 #0955F9→#1C59FA, 글자·선·바탕 회색 단계, 키보드 이동 시 포커스 고리</p>';
+lg.querySelector('button').onclick=()=>{lg.classList.toggle('min');lg.querySelector('button').textContent=lg.classList.contains('min')?'펼치기':'접기'};
+function vis(e){const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?r:null}
+let q=0;function upd(){q=0;ov.innerHTML='';CAT.forEach((c,i)=>{let r=null;for(const e of document.querySelectorAll(c[0])){if(lg.contains(e))continue;r=vis(e);if(r)break}
+ if(!r)return;const b=document.createElement('b');b.textContent=N[i]+' '+c[1];b.style.left=Math.max(4,Math.min(innerWidth-120,r.left))+'px';b.style.top=Math.max(4,r.top-20)+'px';ov.appendChild(b)})}
+const sch=()=>{if(!q)q=requestAnimationFrame(upd)};
+function boot(){document.body.appendChild(ov);document.body.appendChild(lg);sch();
+ new MutationObserver(m=>{if(m.every(x=>ov.contains(x.target)||lg.contains(x.target)||x.target===ov))return;sch()}).observe(document.body,{childList:true,subtree:true});
+ addEventListener('scroll',sch,true);addEventListener('resize',sch)}
+document.readyState==='loading'?addEventListener('DOMContentLoaded',boot):boot()})();
 </script></body></html>
