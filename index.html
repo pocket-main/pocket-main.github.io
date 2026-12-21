@@ -675,6 +675,7 @@ body{letter-spacing:-.025em}
 .hb-card .hd .lg span{display:flex;align-items:center;gap:5px}.hb-card .hd .lg i{width:10px;height:3px;border-radius:2px}
 .hb-card .hd .lg b{font-family:var(--h-num);color:var(--h-ink);font-weight:600;margin-left:2px}
 .hb-alerts{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.hb-alerts.hb-al-b{margin:16px 0 0}
 .hb-alert{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font-size:13px;background:#fdeef0;color:#8f1d26}
 .hb-alert.ok{background:#e9f8f2;color:#0b6e51}.hb-alert b{font-weight:700}
 .hb-alert .x{margin-left:auto;font-family:var(--h-num);font-size:12px;font-weight:600;white-space:nowrap}
@@ -1972,9 +1973,9 @@ function pHome(){const c=C(),cs=S.customers,by=bySeg(),now=Date.now(),st=stagesO
  if(late.length)al.push(`<div class="hb-alert"><span><b>응대 지연</b> · 첫 응대·후속 응대 기한을 넘긴 고객 ${late.length}명</span><span class="x">${nNew?`가장 오래된 미응대 ${ago(oldest)} 전`:''}</span></div>`);
  if(tb)al.push(`<div class="hb-alert"><span><b>병목</b> · ${esc(flow[tb.i].n)} → ${esc(flow[tb.i+1].n)} 전환이 평균보다 낮음</span><span class="x">${fr(tb.cr)} <span style="opacity:.6">vs 평균 ${fr(tb.ar)}</span></span></div>`);
  if(!al.length)al.push(`<div class="hb-alert ok"><span><b>이상 없음</b> · 응대 지연 없음 · 단계별 전환율이 전체 평균의 75% 이상</span></div>`);
- const funnel=`<div class="hb-card"><div class="hd"><div><h3>문의부터 ${esc(K>=0?flow[K].n:'결제')}까지</h3><div class="hint">최근 ${R}일 들어온 문의 기준 · 「→ 다음 %」 = 다음 단계 전환율(평균의 75% 미만 빨강 / 125% 초과 초록) · 카드를 누르면 파이프라인 · 앞 단계 5명 미만은 판정 제외</div></div>
+ const funnel=`<div class="hb-card"><div class="hd"><div><h3>문의부터 ${esc(K>=0?flow[K].n:'결제')}까지</h3></div>
   <div class="lg"><span>문의 <b>${cur.length}</b></span><span>${esc(K>=0?flow[K].n:'결제')} 전환 <b>${cur.length&&K>=0?Math.round(tot[K]/cur.length*1000)/10:0}%</b></span></div></div>
-  <div class="hb-alerts">${al.join('')}</div>${steps}</div>`;
+  ${steps}${al.length?`<div class="hb-alerts hb-al-b">${al.join('')}</div>`:''}</div>`;
  /* 일별 추이 — 회색 영역 = 선택 기간 */
  const N=Math.min(120,Math.max(R*2,30)),s0=T0-(N-1)*D,TW=1100,TH=220,pl=8,pr=8,pt=14,pb=26;
  const dk=Array(N).fill(0),dp=Array(N).fill(0),dm=Array(N).fill(0);cs.forEach(x=>{const i=Math.floor((x.inAt-s0)/D);if(i>=0&&i<N)dk[i]++});buys.forEach(b=>{const i=Math.floor((b.at-s0)/D);if(i>=0&&i<N){dp[i]++;dm[i]+=+b.amt||0}});
