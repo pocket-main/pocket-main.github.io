@@ -1095,7 +1095,6 @@ em.pl.ok{background:#e9f0ff;color:#0a3fb8}em.pl.done{background:#e8f6ee;color:#0
 .mf-cat{height:28px;border:1px solid var(--h-line);border-radius:8px;font-size:11.5px;padding:0 6px;background:#fff;color:var(--h-ink2,#344054);max-width:150px}
 .anim .mf,.anim .mc{animation:rise var(--t2) var(--e-std) both;animation-delay:calc(150ms + var(--i,0) * 30ms)}
 /* 질문지 실시간 CRM 미리보기 */
-.wz.focus{grid-template-columns:minmax(0,1fr) 460px}
 .wz-live{border-left:1px solid var(--line);background:linear-gradient(180deg,#f7f9fc,#eef2f8);overflow:auto;padding:26px 24px;display:flex;flex-direction:column;gap:14px}
 @media(max-width:1100px){.wz.focus{grid-template-columns:minmax(0,1fr)}.wz-live{display:none}}
 .lp-h{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink)}.lp-h em{margin-left:auto;font:700 12px Poppins;color:#1C59FA;font-style:normal}
@@ -1477,7 +1476,7 @@ function vWizard(){const st=STEPS[S.step];const wk=S.step+'.'+(WQ[S.step]?S.qi||
   <div class="wz-nav"><div class="wz-nl"><button class="btn ghost" data-act="prev" ${S.step===0?'disabled':''}>← 이전</button><button class="btn demo" data-act="demogo"><span class="ph-duotone ph-play-circle"></span>데모 버전 사용하기</button></div>
   <span style="font-size:12.5px;color:var(--mute)">${S.step+1} / ${STEPS.length}</span>
   ${S.step<STEPS.length-1?`<button class="btn pri" data-act="next">다음 →</button>`:`<button class="btn pri" data-act="submit">제출하기</button>`}</div></main>
- ${fo?`<aside class="wz-live" id="lp">${vLive()}</aside>`:`<aside class="wz-prev" id="pv">${vPreview()}</aside>`}</div>`}
+ <aside class="wz-prev" id="pv">${vPreview()}</aside></div>`}
 
 /* ───────── 질문지 오른쪽 — 답하는 대로 만들어지는 CRM 미리보기 ───────── */
 let lpPrev={};
