@@ -1879,9 +1879,9 @@ function setupRow(){const c=C();normCfg(c);const row={'제출 시각':new Date()
   const k=g.h.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!(k in row))row[k]=parts.join(' / ')}));
  row['진행 단계']=stagesOf(c).map(x=>x.n).join(' → ');row['고객 카드 항목']=c.fields.map(f=>f.label).join(', ');
  row['직원 역할']=c.roles.map(r=>r.name+'('+r.scope+')').join(', ');row['광고 연결']=Object.entries(c.ads).filter(e=>e[1]).map(e=>e[0]).join(', ');
- const raw=JSON.stringify(c);row['원본(JSON)']=raw.length>45000?raw.slice(0,45000):raw;return row}
+ const raw=JSON.stringify({...c,templates:undefined,ex:undefined});row['원본(JSON)']=raw.length>45000?raw.slice(0,45000):raw;return row}
 async function setupSend(){const url=window.SETUP_URL_OVERRIDE||SETUP_URL;if(!url)return false;
- await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(setupRow()),keepalive:true});C().sentAt=Date.now();save();return true}
+ await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(setupRow())});C().sentAt=Date.now();save();return true}
 let shBusy=0;
 async function sheetSync(manual){const c=C();const sh=c&&c.sheet;if(!sh||!sh.url||!sh.map||shBusy)return;shBusy=1;
  try{const r=await sheetFetch(sh.url);const n=addRows(r.rows,r.head.map(h=>sh.map[h]||''),'구글시트','sheet');sh.last=Date.now();sh.err='';if(n)C().imported.customers=(C().imported.customers||0)+n;save();
