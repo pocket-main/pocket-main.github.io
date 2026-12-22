@@ -1218,6 +1218,8 @@ button:focus-visible,a:focus-visible,[data-act]:not(input):not(select):not(texta
 .rmin .pf{justify-content:center;padding:6px 0!important;background:none!important}
 .rmin .rail .pf-t,.rmin .rail .pf>i{display:none!important}
 .rmin .pf-pop{position:fixed;left:104px;right:auto;bottom:24px;width:260px}
+/* q51 버튼 2개면 2열, 6개면 컴팩트 */
+@media (min-width:901px){.gq-btns:has(>.gb:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}.gq-btns:has(>.gb:nth-child(4)) .gb{min-height:0}}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -1426,7 +1428,7 @@ function guessType(n,act){if(/거절|무효|취소|드랍|이탈|종료|오신�
 const chLabel=k=>{const d=CHANNELS.find(c=>c.key===k);if(d)return d.label;const u=S&&S.cfg&&(S.cfg.channels||[]).find(c=>c.key===k);return u&&u.label||k};
 const chMethods=ch=>{const d=CHANNELS.find(c=>c.key===ch.key);return d?d.methods:['직원 수기','자동 연동 (포켓 확인)']};
 const onCh=()=>C().channels.filter(c=>c.on);
-const slaTxt=m=>m<60?m+'분':m%60?Math.floor(m/60)+'시간 '+m%60+'분':m/60+'시간';
+const slaTxt=m=>m>=1440&&m%1440===0?m/1440+'일':m<60?m+'분':m%60?Math.floor(m/60)+'시간 '+m%60+'분':m/60+'시간';
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
 const fmtD=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1554,7 +1556,7 @@ function stCompany(){const c=C().company;return`
  <div class="callout">업종 템플릿으로 시작하면 아래 단계가 미리 채워집니다. <button class="btn xs ghost" style="margin-left:6px" data-act="home">템플릿 고르기</button></div>`}
 
 /* STEP 2 — 주관식 답변 + 아래 빠른 입력 버튼. 버튼 = 답변에 단어 넣기/빼기 */
-const QW=[['홈페이지 예약','web'],['자사몰','web'],['스마트스토어','web'],['홈페이지 신청폼','web'],['인스타·페북 광고 신청서','meta'],['회원가입','signup'],['전화','phone'],['카카오톡','kakao'],['인스타 DM','dm'],['네이버 예약','naver'],['당근','daangn'],['매장 방문','walkin'],['지인 소개','ref']];
+const QW=[['광고 플랫폼','meta'],['홈페이지','web'],['홈페이지 예약','web'],['자사몰','web'],['스마트스토어','web'],['홈페이지 신청폼','web'],['인스타·페북 광고 신청서','meta'],['회원가입','signup'],['전화','phone'],['카카오톡','kakao'],['인스타 DM','dm'],['네이버 예약','naver'],['당근','daangn'],['매장 방문','walkin'],['지인 소개','ref']];
 const QP=[['디스플레이 광고','display'],['검색광고','search'],['콘텐츠','content'],['인스타·페북 광고','meta_ad'],['네이버 검색광고','naver_sa'],['네이버 플레이스','naver_place'],['블로그','naver_blog'],['유튜브','yt'],['인스타 계정','ig'],['당근 광고','daangn_ad'],['인플루언서','influ'],['전단·오프라인','offline'],['입소문','wom']];
 const QH=[['무료 체험','trial'],['무료 상담','consult'],['방문 초대','visit'],['세미나','seminar'],['할인 혜택','coupon'],['바로 구매','buy'],['견적','quote'],['무료 가입','freemium'],['이벤트','event']];
 const QDEF={where:['qWhere',QW],promo:['qPromo',QP],how:['qHow',QH]};
@@ -1617,10 +1619,7 @@ const ICP={
 };
 const PH={phone:'phone',chat:'chat-circle-dots',users:'users-three',user:'user',store:'storefront',grad:'graduation-cap',laptop:'laptop',display:'monitor-play',search:'magnifying-glass',doc:'clipboard-text',pen:'note-pencil',cal:'calendar-blank',calok:'calendar-check',alert:'warning-circle',folder:'folder-simple',card:'credit-card',globe:'globe-simple',bag:'shopping-bag',mobile:'device-mobile',zap:'lightning',clock:'timer',plus:'plus-circle',receipt:'receipt',sun:'sun',headset:'headset',box:'package',wallet:'wallet',repeat:'arrows-clockwise',tag:'tag',spark:'sparkle',table:'table',db:'database',sprout:'plant',mail:'envelope-simple',monitor:'desktop',gift:'gift',trend:'chart-line-up',bars:'chart-bar',target:'crosshair',house:'house',kanban:'kanban',heart:'heart',gear:'gear-six',book:'address-book'};
 const ico=k=>PH[k]?`<span class="ph-duotone ph-${PH[k]}"></span>`:'';
-function whereBtns(c){const g=c.qGoal||'';
- if(g.includes('예약'))return[T('calok','네이버 예약','플레이스에서 바로 예약',['네이버 예약']),T('globe','홈페이지 예약','자사 사이트 예약 페이지',['홈페이지 예약']),T('chat','전화·카톡','고객이 직접 연락해 예약',['전화','카카오톡'])];
- if(g.includes('구매')||g.includes('가입'))return[T('bag','스마트스토어','네이버 쇼핑에서 결제',['스마트스토어']),T('globe','자사몰·홈페이지','자사 사이트에서 결제',['자사몰']),T('mobile','앱·서비스 가입','우리 서비스에 회원가입',['회원가입'])];
- return[T('doc','광고 신청서','인스타·페북 광고 내 신청 양식',['인스타·페북 광고 신청서']),T('globe','홈페이지 신청폼','자사 사이트·랜딩페이지',['홈페이지 신청폼']),T('chat','전화·카톡 문의','고객이 직접 연락',['전화','카카오톡'])]}
+function whereBtns(c){return[T('doc','광고 플랫폼','인스타·페북·링크드인 등 광고 내 신청폼',['광고 플랫폼']),T('globe','홈페이지','자사 사이트·랜딩페이지',['홈페이지'])]}
 function syncGoal(c){const g=c.qGoal||'';c.hooks=[g.includes('신청')||g.includes('문의')?'consult':'',g.includes('예약')?'visit':'',g.includes('구매')?'buy':'',g.includes('가입')?'freemium':''].filter(Boolean)}
 function syncContact(c){const t=c.qContact||'',sms=t.includes('문자'),kk=t.includes('알림톡');if(sms||kk)c.sms.prov=sms&&kk?'both':kk?'kakao':'aligo'}
 function syncNext(c){const t=c.qNext||'';
@@ -1633,27 +1632,26 @@ const WQ={
  ],
  1:[{kind:'text',f:'qPromo',h:'주요 유입 채널은 어디인가요?',sub:'고객이 브랜드를 처음 접하는 곳 — 지금 채널 + 해 보고 싶은 채널',ph:'예: 대부분 인스타 광고로 알게 되고, 네이버 검색으로도 들어옵니다',b:[T('display','디스플레이 광고','인스타·페북, 유튜브, 카카오, 당근',['디스플레이 광고']),T('search','검색광고','네이버·구글 검색, 네이버 플레이스',['검색광고']),T('pen','콘텐츠','블로그, SNS 계정, 유튜브 채널, 인플루언서',['콘텐츠'])],more:[['지인 소개·입소문',['입소문']],['오프라인 (전단·현수막)',['전단·오프라인']]],sync:c=>syncQ(c,'promo')}],
  2:[{kind:'text',f:'qGoal',h:'핵심 전환 목표는 무엇인가요?',sub:'고객이 최종적으로 했으면 하는 행동 (신청·예약·구매)',ph:'예: 무료 상담 신청 남기기',b:[T('doc','신청·문의 남기기','연락처를 남기고 상담 대기',['신청·문의']),T('cal','예약하기','방문·체험 일정 잡기',['예약']),T('card','바로 구매·가입','결제 또는 회원가입',['구매·가입'])],sync:syncGoal}],
- 3:[{kind:'text',f:'qWhere',h:'전환은 어디서 일어나나요?',sub:'리드가 들어오는 경로 — 여러 곳이면 모두',ph:'예: 인스타 광고 신청서, 네이버 예약',b:whereBtns,sync:c=>syncQ(c,'where')}],
+ 3:[{kind:'text',f:'qWhere',h:'전환은 어디서 일어나나요?',sub:'고객이 신청·문의를 남기는 곳 — 여러 곳이면 모두',ph:'예: 인스타 광고 신청폼, 링크드인 광고, 홈페이지 문의',b:whereBtns,sync:c=>syncQ(c,'where')}],
  4:[
-  {kind:'text',f:'qContact',h:'리드 첫 응대는 어떤 방식인가요?',sub:'신청한 고객과 처음 연락하는 방법',ph:'예: 신청이 들어오면 담당자가 바로 전화하고, 안 받으면 문자',b:[T('phone','전화','담당자가 직접 통화',['전화']),T('chat','문자·카톡','문자·알림톡·카카오톡 채널',['문자·카톡']),T('users','대면','매장·사무실에서 바로 상담',['대면'])],sync:syncContact},
-  {kind:'pick',p:'sla',nf:'notes.sla',h:'응대 기준 시간(SLA)은?',sub:'신청 후 첫 연락까지 걸리는 시간',ph:'직접 적기 — 예: 평일 1시간 안, 주말은 다음 날',b:[T('zap','30분 안','신청 직후 바로',{v:30}),T('clock','2시간 안','반나절 안',{v:120}),T('cal','당일 안','근무 시간 안',{v:480})]},
-  {kind:'text',f:'sms.sender',h:'문자 보낼 발신번호가 있나요?',sub:'인증 여부도 함께',ph:'예: 1666-0000 (인증 완료)',b:[T('phone','대표번호 있음','인증 완료된 대표번호',['대표번호 있음']),T('mobile','휴대폰 번호','담당자 번호로 발송',['휴대폰 번호']),T('plus','아직 없음','포켓과 함께 준비',['발신번호 없음'])]},
+  {kind:'text',f:'qContact',h:'고객에게 연락할 때 사용하는 채널은?',sub:'신청한 고객과 연락하는 수단 — 여러 개면 모두',ph:'예: 신청이 들어오면 담당자가 바로 전화하고, 안 받으면 문자',b:[T('phone','전화','담당자가 직접 통화',['전화']),T('chat','문자·카톡','문자·알림톡·카카오톡 채널',['문자·카톡']),T('users','대면','매장·사무실에서 바로 상담',['대면'])],sync:syncContact},
+  {kind:'pick',p:'sla',nf:'notes.sla',h:'응대 기준 시간(SLA)은?',sub:'신청 후 첫 연락까지 걸리는 시간',ph:'직접 적기 — 예: 평일 2시간 안, 주말은 다음 날',b:[T('zap','2시간 이내','신청 직후 빠르게',{v:120}),T('clock','1일 이내','당일~다음 날',{v:1440}),T('cal','1일~2일','이틀 안',{v:2880})]},
  ],
  5:[{kind:'text',f:'qNext',h:'응대 후 다음 세일즈 단계는?',sub:'연락이 닿은 고객이 밟을 단계 (미팅·방문·결제)',ph:'예: 1:1 상담 후 계약, 또는 체험 수업 후 결제',b:[T('users','미팅·상담','1:1 미팅 또는 통화 상담',['미팅']),T('store','방문·체험','매장·수업에 직접 방문',['방문']),T('card','결제','바로 구매·계약',['결제'])],sync:syncNext}],
  6:[
   {kind:'text',f:'qProducts',h:'어떤 상품을 얼마에 파나요?',sub:'결제 방법·환불 규정도 함께',ph:'예: 기본 50만 원·프리미엄 120만 원, 카드·계좌이체, 시작 전 전액 환불',b:[T('doc','가격표 있음','파일로 따로 전달',['가격표는 따로 전달']),T('receipt','상담 후 견적','고객마다 가격이 다름',['상담 후 견적']),T('cal','월·회차 요금','구독·수강료 형태',['월·회차 요금'])]},
   {kind:'text',f:'notes.ops',h:'고객을 언제, 어디서 만나나요?',sub:'운영 시간·한 번에 받는 인원·장소',ph:'예: 평일 10시~19시, 한 타임 최대 4명, 강남역 사무실',b:[T('sun','평일','평일 근무 시간',['평일']),T('cal','주말 포함','토·일도 운영',['주말 포함']),T('monitor','온라인','줌·전화로 진행',['온라인(줌·전화)'])]},
   {kind:'text',f:'notes.staff',h:'CRM은 누가 쓰나요?',sub:'사람별로 볼 수 있는 범위를 나눔',ph:'예: 대표 1명, 상담 직원 2명, 외부 TM 1명',b:[T('user','대표 혼자','모든 고객 직접 관리',['대표 혼자']),T('users','상담 직원','직원이 고객 응대',['상담 직원']),T('headset','외부 TM','전화 업무 위탁 업체',['외부 TM 대행'])]},
-  {kind:'text',f:'qFields',h:'고객 카드에 남길 필드는?',sub:'상담할 때 꼭 기록하는 내용 — 쉼표로 구분',ph:'예: 희망 일정, 관심 상품, 예산, 유입 경로',b:[T('cal','희망 날짜','방문·상담 가능 일정',['희망 날짜']),T('box','관심 상품','문의한 상품·서비스',['관심 상품']),T('wallet','예산','예상 가격대',['예산'])],sync:syncFields},
+  {kind:'text',f:'qFields',h:'데이터화해야 하는 고객 필드는? (기본 정보 제외)',sub:'이름·연락처 말고 고객마다 기록해 둘 항목 — 쉼표로 구분',ph:'예: 니즈, 위치, 사업 규모, 브랜드 인지도',b:[T('target','니즈','고객이 원하는 것·해결할 문제',['니즈']),T('globe','위치','지역·매장·주소',['위치']),T('store','사업 규모','매출·직원 수·매장 수',['사업 규모']),T('spark','브랜드 인지도','우리를 알고 왔는지',['브랜드 인지도']),T('wallet','예산','예상 가격대',['예산']),T('cal','도입 시기','언제 시작·구매할지',['도입 시기'])],more:[['관심 상품',['관심 상품']],['업종',['업종']],['희망 일정',['희망 일정']],['경쟁사 이용 여부',['경쟁사 이용 여부']],['의사결정자',['의사결정자']],['유입 경로',['유입 경로']]],sync:syncFields},
  ],
  7:[
   {kind:'pick',nf:'cycleNote',h:'재구매 주기는 어떻게 되나요?',sub:'한 번 산 고객이 다시 결제하는지',ph:'직접 적기 (선택)',b:[
    T('box','한 번으로 끝','가구·가전·1회 강의',{set:c=>{c.cycle='once';c.care.activity='contact'},is:c=>c.cycle==='once'}),
    T('repeat','다 쓰면 다시','크레딧·소모품',{set:c=>{c.cycle='credit';c.care.activity='purchase'},is:c=>c.cycle==='credit'}),
    T('cal','매달 갱신','구독·월 회원권',{set:c=>{c.cycle='monthly';c.care.activity='visit'},is:c=>c.cycle==='monthly'})]},
-  {kind:'pick',nf:'notes.risk',h:'이탈(Churn) 기준은?',sub:'연락이 얼마나 끊기면 이탈 위험으로 볼지',ph:'직접 적기 — 예: 한 달',b:[
-   T('zap','1주','운동·수업처럼 자주 오는 곳',{set:c=>Object.assign(c.care,{riskDays:7,dormantDays:21,lostDays:45}),is:c=>c.care.riskDays===7}),
-   T('clock','2주','교육·온라인 서비스',{set:c=>Object.assign(c.care,{riskDays:14,dormantDays:30,lostDays:90}),is:c=>c.care.riskDays===14}),
+  {kind:'pick',nf:'notes.risk',h:'이탈(Churn) 기준은?',sub:'연락이 얼마나 끊기면 이탈 위험으로 볼지',ph:'직접 적기 — 예: 2개월',b:[
+   T('zap','1개월','수업·구독처럼 자주 이용',{set:c=>Object.assign(c.care,{riskDays:30,dormantDays:60,lostDays:120}),is:c=>c.care.riskDays===30}),
+   T('clock','3개월','교육·서비스·소모품',{set:c=>Object.assign(c.care,{riskDays:90,dormantDays:180,lostDays:365}),is:c=>c.care.riskDays===90}),
    T('cal','6개월','가구·가전처럼 가끔 구매',{set:c=>Object.assign(c.care,{riskDays:180,dormantDays:365,lostDays:730}),is:c=>c.care.riskDays===180})]},
   {kind:'text',f:'care.referral',h:'리퍼럴·로열티 혜택이 있나요?',sub:'소개·재구매 고객에게 주는 혜택',ph:'예: 지인 소개 시 양쪽 모두 1개월 무료',b:[T('gift','소개 보상','소개하면 양쪽 모두 혜택',['소개 보상']),T('tag','재구매 할인','다음 구매 시 할인',['재구매 할인']),T('spark','신상품 먼저','신상품·신기능 우선 안내',['신상품 먼저 안내'])]},
  ],
