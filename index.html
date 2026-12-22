@@ -1837,9 +1837,37 @@ function addRows(rows,map,label,src){const st=stagesOf(C()),seen=new Set(S.custo
    else if(m==='@inAt'){const t=Date.parse(v.replace(/\.\s*/g,'-').replace(/-$/,'').replace(/오전\s*/,'').replace(/오후\s*(\d+)/,(a,h)=>String(+h%12+12)));if(!isNaN(t))o.inAt=t}
    else if(m==='@stage'){const hit=st.find(s=>s.n===v)||st.find(s=>v.includes(s.n)||s.n.includes(v));o.stage=hit?hit.n:st[0].n;o._raw=v}
    else o.data[m]=v});
-  if(!o.name&&!o.phone)return;const k=custKey(o);if(k&&seen.has(k))return;if(k)seen.add(k);
+  if(!o.name&&!o.phone)return;if((o.phone||'').replace(/\D/g,'')==='01000000000')return;const k=custKey(o);if(k&&seen.has(k))return;if(k)seen.add(k);
   o.ch=o.ch||chFromText('');o.log.push({at:o.inAt,t:label+'에서 가져옴'+(o._raw?' · 기존 상태 「'+o._raw+'」':'')});delete o._raw;S.customers.push(o);n++});
  return n}
+/* ---- CRM → 구글폼 저장 (q49) ---- */
+function gfTargets(){return[...mapTargets(),['@kind','기록 구분 (신규/변경)'],['@appt','예약 일시'],['@at','기록 시각']]}
+function gfGuess(v){const t=(v||'').replace(/\s/g,'');if(/구분|종류/.test(t))return'@kind';if(/예약/.test(t))return'@appt';if(/기록|저장/.test(t))return'@at';return guessMap(v)}
+function gfParse(u){let x;try{x=new URL((u||'').trim())}catch(e){return null}
+ const m=x.pathname.match(/\/forms\/d\/e\/([\w-]+)\//);if(!m)return null;const f=[];x.searchParams.forEach((v,k)=>{if(/^entry\.\d+$/.test(k))f.push({id:k,label:v,map:gfGuess(v)})});
+ return f.length?{action:`https://docs.google.com/forms/d/e/${m[1]}/formResponse`,fields:f}:null}
+function gfVals(cu,kind){const p=s=>String(s).padStart(2,'0'),dt=t=>{const d=new Date(t);return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+ const a=cu.appt||{};return{'@name':cu.name,'@phone':cu.phone,'@ch':chLabel(cu.ch),'@stage':cu.stage,'@inAt':dt(cu.inAt),'@memo':cu.memo||'','@kind':kind,'@appt':a.date?(a.date+' '+(a.time||'')).trim():(a.note||''),'@at':dt(Date.now()),...(cu.data||{})}}
+function gfOk(cu){return cu&&!cu.sample&&cu.name&&cu.name.trim()!=='새 고객'&&(cu.phone||'').replace(/\D/g,'').length>=10}
+async function gfPost(vals){const g=C().gform;const b=new URLSearchParams();g.fields.forEach(f=>{if(f.map&&vals[f.map]!=null&&vals[f.map]!=='')b.append(f.id,vals[f.map])});
+ await fetch(g.action,{method:'POST',mode:'no-cors',body:b,keepalive:true})}
+let gfTimer=0;
+function gfTouch(cu){const g=C()&&C().gform;if(!g||!cu)return;cu._gfd=1;clearTimeout(gfTimer);gfTimer=setTimeout(gfFlush,5000)}
+async function gfFlush(){clearTimeout(gfTimer);const g=C()&&C().gform;if(!g)return;let n=0;
+ for(const cu of S.customers.filter(x=>x._gfd)){if(!gfOk(cu))continue;delete cu._gfd;
+  if(g.mode!=='all'&&(cu.gfAt||cu.src==='sheet'))continue;
+  try{await gfPost(gfVals(cu,cu.gfAt?'변경':'신규'));cu.gfAt=Date.now();g.last=cu.gfAt;g.sent=(g.sent||0)+1;cu.log.push({at:cu.gfAt,t:'구글폼에 저장'});n++}catch(e){cu._gfd=1;g.err='전송 실패'}}
+ if(n){g.err='';save();toast('구글폼에 '+n+'명 저장');if(S.page==='set'&&!S.open)render()}}
+function vGform(){const c=C(),g=c.gform,d=S.gfDraft,opts=gfTargets();
+ return`<div class="imp"><h4>CRM → 구글폼 저장 <small style="font-weight:500;color:var(--sub)">· 직원이 CRM에 등록한 고객을 구글폼 응답으로 자동 제출</small></h4>
+ <p>구글폼 편집 화면 오른쪽 위 ⋮ → 「미리 채워진 링크 받기」 → 각 칸에 칸 이름(이름·연락처·유입·단계·메모 등)을 그대로 적고 「링크 받기」 → 복사한 링크를 붙여넣으세요. 질문은 단답형·장문형, 필수 질문 없음, 「로그인 필요」·이메일 수집은 꺼 두어야 합니다.</p>
+ <div class="addrow" style="flex-wrap:nowrap"><input class="inp" id="gfurl" style="height:36px;flex:1;min-width:0" placeholder="https://docs.google.com/forms/d/e/.../viewform?usp=pp_url&entry.…" value="${esc(S.gfUrl||'')}"><button class="btn sm dark" data-act="gfload">${g?'다시 연결':'연결'}</button></div>
+ ${d?`<div style="margin-top:14px"><div class="lbl">칸 연결 <small>${d.fields.length}칸 발견 · 왼쪽 구글폼 칸 → 오른쪽 CRM 항목</small></div>
+  ${d.fields.map((f,i)=>`<div class="map"><div class="src">${esc(f.label)}<small>${f.id}</small></div><span style="text-align:center;color:var(--mute)">→</span><select class="inp" data-gfi="${i}">${opts.map(([v,t])=>`<option value="${v}" ${f.map===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}
+  <div class="addrow"><button class="btn sm pri" data-act="gfsave">이대로 연결</button><button class="btn sm ghost" data-act="gfcancel">취소</button></div></div>`:''}
+ ${g?`<div class="callout" style="margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><b>연결됨</b> · ${g.fields.filter(f=>f.map).length}칸 · 저장 ${g.sent||0}건 · 마지막 ${g.last?hhmm(g.last):'—'}${g.err?` · <span style="color:var(--bad)">${esc(g.err)}</span>`:''}</span><span style="flex:1"></span>
+  <button class="btn xs ghost" data-act="gfmode">${g.mode==='all'?'변경할 때마다 저장':'새 고객만 저장'}</button><button class="btn xs ghost" data-act="gftest">테스트 보내기</button><button class="btn xs ghost" data-act="gfoff">연결 끊기</button></div>`:''}
+ <p style="margin:10px 0 0;font-size:12px;color:var(--mute)">이름과 연락처(10자리 이상)를 입력하면 5초 뒤 또는 고객 카드를 닫을 때 저장됩니다. 구글시트에서 받아온 고객은 다시 보내지 않습니다. 이 폼의 응답 시트를 위 「구글시트 연동」에 연결해도 같은 번호는 중복으로 들어오지 않습니다.</p></div>`}
 let shBusy=0;
 async function sheetSync(manual){const c=C();const sh=c&&c.sheet;if(!sh||!sh.url||!sh.map||shBusy)return;shBusy=1;
  try{const r=await sheetFetch(sh.url);const n=addRows(r.rows,r.head.map(h=>sh.map[h]||''),'구글시트','sheet');sh.last=Date.now();sh.err='';if(n)C().imported.customers=(C().imported.customers||0)+n;save();
@@ -2328,7 +2356,7 @@ function pSms(){smsSeed();const c=C(),ST=smsStages(),pick=S.smsStage&&ST.some(s=
  return`<div class="hb sm2"><div class="hb-card sf-card"><div class="hd"><div><h3>단계별 문자</h3><div class="hint">단계를 누르면 그 단계 고객과 문자 발송 여부가 나옴</div></div></div>${flow}</div><div class="sp-g">${list}${prev}</div>${allB}</div>`}
 function pSet(){const c=C();const rows=(i,t,body)=>`<div class="card"><div class="card-h"><h3>${t}</h3><button class="btn xs ghost" data-act="gostep" data-v="${i}">수정</button></div><div class="card-b">${body}</div></div>`;const li=(a,b)=>`<div class="pv-li"><span>${a}</span><b>${b}</b></div>`;
  return`<div class="setg">
- <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>고객 데이터 연동</h3></div><div class="card-b">${vSheet('')}</div></div>
+ <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>고객 데이터 연동</h3></div><div class="card-b">${vSheet('')}${vGform()}</div></div>
  ${rows(0,'회사',li('CRM 이름',esc(c.company.app))+li('업종',esc(c.company.industry)))}
  ${rows(1,'유입 채널',onCh().map(ch=>li(chLabel(ch.key),esc(ch.method))).join(''))}
  ${rows(2,'고객 카드 항목',`<div class="pv-stages">${c.fields.map(f=>`<span>${esc(f.label)}${f.sens?' <span class="ph-duotone ph-lock-simple"></span>':''}</span>`).join('')}</div>`)}
@@ -2383,7 +2411,7 @@ function openCust(id,silent){S.open=id;const cu=S.customers.find(x=>x.id===id);i
 }
 function fillTpl(b,cu){const c=C();let date='',time='';if(cu.appt){if(cu.appt.sess){const s=c.appt.sessions.find(x=>x.id===cu.appt.sess);if(s){date=s.date;time=s.time}}else{date=cu.appt.date||'';time=cu.appt.time||''}}
  return b.replace(/\{회사명\}/g,c.company.name||'').replace(/\{예약일\}/g,date||'(예약일)').replace(/\{예약시간\}/g,time||'(시간)').replace(/\{지도링크\}/g,'https://map.example').replace(/\{담당자\}/g,'담당자').replace(/\{결제링크\}/g,'https://pay.example')}
-function closeCust(){S.open=null;S.draft=null;const ov=document.querySelector('.ov');if(ov)ov.remove();save();render()}
+function closeCust(){gfFlush();S.open=null;S.draft=null;const ov=document.querySelector('.ov');if(ov)ov.remove();save();render()}
 const cuOpen=()=>S.customers.find(x=>x.id===S.open);
 
 /* ================= 이벤트 ================= */
@@ -2462,6 +2490,12 @@ const ACT={
  async shload(){const u=($('#shurl')||{}).value||'';S.shUrl=u;const b=document.querySelector('[data-act=shload]');if(b){b.disabled=true;b.textContent='읽는 중…'}
   try{const r=await sheetFetch(u);if(!r||!r.rows.length){render();return toast('시트에 머리글 + 1줄 이상 필요합니다')}r.src='sheet';r.url=u.trim();S.csv=r;render()}catch(e){render();toast(sheetErr(e))}},
  shsync(){sheetSync(true)},
+ gfload(){const u=($('#gfurl')||{}).value||'';S.gfUrl=u;const r=gfParse(u);if(!r){toast(/forms\.gle/.test(u)?'짧은 링크 말고 「미리 채워진 링크」 전체 주소를 넣어 주세요':'구글폼 「미리 채워진 링크」(entry.… 포함)를 넣어 주세요');return}S.gfDraft=r;render()},
+ gfcancel(){S.gfDraft=null;render()},
+ gfsave(){const d=S.gfDraft;if(!d)return;if(!d.fields.some(f=>f.map==='@name'||f.map==='@phone'))return toast('이름이나 연락처 칸은 연결해야 합니다');const old=C().gform||{};C().gform={action:d.action,fields:d.fields,mode:old.mode||'new',sent:old.sent||0,last:old.last||0,err:''};S.gfDraft=null;save();render();toast('구글폼 저장을 켰습니다')},
+ gfmode(){const g=C().gform;if(!g)return;g.mode=g.mode==='all'?'new':'all';save();render()},
+ async gftest(){try{await gfPost({'@name':'테스트','@phone':'010-0000-0000','@ch':'CRM','@stage':'테스트','@memo':'CRM 연결 테스트','@kind':'테스트','@at':new Date().toLocaleString('ko-KR')});toast('테스트를 보냈습니다 — 구글폼 응답·시트에서 확인하세요')}catch(e){toast('전송 실패 — 인터넷 연결을 확인하세요')}},
+ gfoff(){if(!document.getElementById('gfoffc')){const el=document.querySelector('[data-act=gfoff]');el.textContent='한 번 더 누르면 끊기';el.id='gfoffc';return}delete C().gform;save();render();toast('구글폼 저장을 껐습니다')},
  shauto(){const sh=C().sheet;if(!sh)return;sh.auto=!sh.auto;save();render()},
  shoff(){if(!document.getElementById('shoffc')){const el=document.querySelector('[data-act=shoff]');el.textContent='한 번 더 누르면 끊기 (고객은 유지)';el.id='shoffc';return}delete C().sheet;save();render();toast('시트 연결을 끊었습니다')},
  radd(){C().roles.push({name:'새 역할',scope:'담당 고객만'});save();render()},
@@ -2563,7 +2597,8 @@ function refreshBg(){const keep=S.open;const ov=document.querySelector('.ov');co
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;
  if(el.dataset.act!=='close-ov'&&e.target.closest('[data-stop]')&&!el.closest('[data-stop]'))return;
  if(el.closest('.ov')&&el.dataset.act==='close-ov'&&e.target!==el)return;
- const f=ACT[el.dataset.act];if(f){e.stopPropagation();f(el,e)}});
+ const f=ACT[el.dataset.act];if(f){e.stopPropagation();f(el,e);if(S.open&&el.closest('.drawer')&&!/^close/.test(el.dataset.act))gfTouch(cuOpen())}});
+addEventListener('pagehide',()=>gfFlush());
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.classList&&e.target.classList.contains('gq-in')){e.preventDefault();ACT.next()}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.b){let v=t.type==='checkbox'?t.checked:t.value;if(t.dataset.n)v=+v;setp(C(),t.dataset.b,v);if(t.dataset.gq){const [si,qi]=t.dataset.gq.split('.').map(Number),g=WQ[si][qi];if(g.sync)g.sync(C());document.querySelectorAll(`[data-qc="${t.dataset.gq}"]`).forEach(x=>x.classList.toggle('on',x.dataset.l.split('|').every(l=>v.includes(l))));pgUpd()}save();if(t.dataset.rr||t.type==='checkbox'&&t.dataset.b==='grade')render();else rpv();return}
@@ -2574,7 +2609,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='smsq'){S.smsQ=t.value;const pos=t.selectionStart;render();const q=$('#smsq');q.focus();q.setSelectionRange(pos,pos);return}
  if(t.id==='rq'){S.q=t.value;if(S.page!=='cust')S.page='cust';const pos=t.selectionStart;render();const q=$('#rq');q.focus();q.setSelectionRange(pos,pos);return}
  if(t.id==='q'){S.q=t.value;const pos=t.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos);return}
- const cu=cuOpen();if(!cu)return;
+ const cu=cuOpen();if(!cu)return;if(t.dataset.cf||t.dataset.cfd!==undefined)gfTouch(cu);
  if(t.dataset.cfd!==undefined){cu.data[t.dataset.cfd]=t.value;save();return}
  if(t.dataset.cf==='memo'){cu.memo=t.value;save();return}
  if(t.dataset.cf==='name'){cu.name=t.value;save();return}
@@ -2585,9 +2620,10 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.b&&t.tagName==='SELECT'){setp(C(),t.dataset.b,t.value);save();if(t.dataset.rr)render();else rpv();return}
  if(t.dataset.buy){(S.buy=S.buy||{})[t.dataset.buy]=t.value;return}
  if(t.dataset.mapi!==undefined){S.csv.map[+t.dataset.mapi]=t.value;return}
+ if(t.dataset.gfi!==undefined){S.gfDraft.fields[+t.dataset.gfi].map=t.value;return}
  if(t.id==='cfile'){const f=t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const r=parseTable(rd.result);if(!r||!r.rows.length)return toast('읽을 수 없는 파일입니다');S.csv=r;render()};rd.readAsText(f,'utf-8');return}
  if(t.id==='cfgfile'){const f=t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{S.cfg=Object.assign(blankCfg(),JSON.parse(rd.result));save();render();toast('설정을 불러왔습니다')}catch(err){toast('JSON 형식이 아닙니다')}};rd.readAsText(f);return}
- const cu=cuOpen();if(!cu)return;const c=C();
+ const cu=cuOpen();if(!cu)return;const c=C();if(t.dataset.cf||t.dataset.cfd!==undefined)gfTouch(cu);
  if(t.dataset.draft){S.draft[t.dataset.draft]=t.value;openCust(cu.id,true);return}
  if(t.dataset.cf==='stage'){onStage(cu,t.value);cu.log.push({at:Date.now(),t:'단계 변경 → '+t.value});save();openCust(cu.id,true);refreshBg();return}
  if(t.dataset.cf==='sess'){cu.appt=t.value?{sess:t.value}:null;const s=c.appt.sessions.find(x=>x.id===t.value);if(s){const st=stagesOf(c);const i=st.findIndex(x=>/예약|회차/.test(x.n));if(i>=0&&stageIdx(cu.stage)<i)cu.stage=st[i].n;cu.log.push({at:Date.now(),t:'회차 신청 · '+s.date+' '+s.time})}save();openCust(cu.id,true);refreshBg();return}
