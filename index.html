@@ -1778,13 +1778,11 @@ function stImport(){const c=C();const st=stagesOf(c);return`
  ${S.csv&&S.csv.src!=='sheet'?vMap():''}
  ${c.imported.customers?`<div class="callout" style="margin:12px 0 0">고객 <b>${c.imported.customers}명</b> 가져옴. <button class="btn xs ghost" data-act="cclear">가져온 고객 비우기</button></div>`:''}</div>
 
- ${vSheet('③ ')}
-
- <div class="imp"><h4>④ 직원 역할</h4><p>역할마다 볼 수 있는 범위를 정합니다.</p>
+ <div class="imp"><h4>③ 직원 역할</h4><p>역할마다 볼 수 있는 범위를 정합니다.</p>
  <div class="ftable">${c.roles.map((r,i)=>`<div class="frow" style="grid-template-columns:1fr 1fr 34px"><input class="inp" data-b="roles.${i}.name" value="${esc(r.name)}"><select class="inp" data-b="roles.${i}.scope">${['전체','고객·통화·문자','담당 고객만','담당 반만','보고서만'].map(o=>`<option ${o===r.scope?'selected':''}>${o}</option>`).join('')}</select><button class="del" data-act="rdel" data-v="${i}">×</button></div>`).join('')}</div>
  <div class="addrow"><button class="btn sm ghost" data-act="radd">+ 역할 추가</button></div></div>
 
- <div class="imp"><h4>⑤ 광고 연결</h4><p>연결할 광고 매체를 켜면 포켓이 권한을 받아 광고비·성과를 자동으로 붙입니다.</p>
+ <div class="imp"><h4>④ 광고 연결</h4><p>연결할 광고 매체를 켜면 포켓이 권한을 받아 광고비·성과를 자동으로 붙입니다.</p>
  ${[['meta','메타 (인스타·페북)'],['naver','네이버 검색광고'],['daangn','당근'],['google','구글']].map(([k,t])=>`<label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13.5px"><span class="switch"><input type="checkbox" data-b="ads.${k}" ${c.ads[k]?'checked':''}><i></i></span>${t}</label>`).join('')}
  <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
  <label style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:13.5px"><span class="switch"><input type="checkbox" data-b="ads.capi" ${c.ads.capi?'checked':''}><i></i></span>「${esc(c.activation||'성과 기준')}」·결제를 메타에 알려 광고 학습 (개인정보 미전송)</label>
@@ -1852,8 +1850,8 @@ function gfOk(cu){return cu&&!cu.sample&&cu.name&&cu.name.trim()!=='새 고객'&
 async function gfPost(vals){const g=C().gform;const b=new URLSearchParams();g.fields.forEach(f=>{if(f.map&&vals[f.map]!=null&&vals[f.map]!=='')b.append(f.id,vals[f.map])});
  await fetch(g.action,{method:'POST',mode:'no-cors',body:b,keepalive:true})}
 let gfTimer=0;
-function gfTouch(cu){const g=C()&&C().gform;if(!g||!cu)return;cu._gfd=1;clearTimeout(gfTimer);gfTimer=setTimeout(gfFlush,5000)}
-async function gfFlush(){clearTimeout(gfTimer);const g=C()&&C().gform;if(!g)return;let n=0;
+function gfTouch(cu){return;const g=C()&&C().gform;if(!g||!cu)return;cu._gfd=1;clearTimeout(gfTimer);gfTimer=setTimeout(gfFlush,5000)}
+async function gfFlush(){return;clearTimeout(gfTimer);const g=C()&&C().gform;if(!g)return;let n=0;
  for(const cu of S.customers.filter(x=>x._gfd)){if(!gfOk(cu))continue;delete cu._gfd;
   if(g.mode!=='all'&&(cu.gfAt||cu.src==='sheet'))continue;
   try{await gfPost(gfVals(cu,cu.gfAt?'변경':'신규'));cu.gfAt=Date.now();g.last=cu.gfAt;g.sent=(g.sent||0)+1;cu.log.push({at:cu.gfAt,t:'구글폼에 저장'});n++}catch(e){cu._gfd=1;g.err='전송 실패'}}
@@ -1868,6 +1866,18 @@ function vGform(){const c=C(),g=c.gform,d=S.gfDraft,opts=gfTargets();
  ${g?`<div class="callout" style="margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><b>연결됨</b> · ${g.fields.filter(f=>f.map).length}칸 · 저장 ${g.sent||0}건 · 마지막 ${g.last?hhmm(g.last):'—'}${g.err?` · <span style="color:var(--bad)">${esc(g.err)}</span>`:''}</span><span style="flex:1"></span>
   <button class="btn xs ghost" data-act="gfmode">${g.mode==='all'?'변경할 때마다 저장':'새 고객만 저장'}</button><button class="btn xs ghost" data-act="gftest">테스트 보내기</button><button class="btn xs ghost" data-act="gfoff">연결 끊기</button></div>`:''}
  <p style="margin:10px 0 0;font-size:12px;color:var(--mute)">이름과 연락처(10자리 이상)를 입력하면 5초 뒤 또는 고객 카드를 닫을 때 저장됩니다. 구글시트에서 받아온 고객은 다시 보내지 않습니다. 이 폼의 응답 시트를 위 「구글시트 연동」에 연결해도 같은 번호는 중복으로 들어오지 않습니다.</p></div>`}
+/* ---- 위저드 제출값 → 포켓 구글시트 (q50) ---- */
+const SETUP_URL='';
+function setupRow(){const c=C();normCfg(c);const row={'제출 시각':new Date().toLocaleString('ko-KR'),'진입':location.hash||'#'};
+ Object.values(WQ).forEach(L=>L.forEach(g=>{const vf=g.kind==='text'?g.f:g.nf,parts=[];
+  if(g.kind==='pick')(gqBtns(g,c)||[]).forEach(x=>{if(!Array.isArray(x[3])&&gqOn(g,c,x))parts.push(x[1])});
+  const v=vf?gp(c,vf):'';if(typeof v==='string'&&v.trim())parts.push(v.trim());
+  const k=g.h.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(!(k in row))row[k]=parts.join(' / ')}));
+ row['진행 단계']=stagesOf(c).map(x=>x.n).join(' → ');row['고객 카드 항목']=c.fields.map(f=>f.label).join(', ');
+ row['직원 역할']=c.roles.map(r=>r.name+'('+r.scope+')').join(', ');row['광고 연결']=Object.entries(c.ads).filter(e=>e[1]).map(e=>e[0]).join(', ');
+ const raw=JSON.stringify(c);row['원본(JSON)']=raw.length>45000?raw.slice(0,45000):raw;return row}
+async function setupSend(){const url=window.SETUP_URL_OVERRIDE||SETUP_URL;if(!url)return false;
+ await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(setupRow()),keepalive:true});C().sentAt=Date.now();save();return true}
 let shBusy=0;
 async function sheetSync(manual){const c=C();const sh=c&&c.sheet;if(!sh||!sh.url||!sh.map||shBusy)return;shBusy=1;
  try{const r=await sheetFetch(sh.url);const n=addRows(r.rows,r.head.map(h=>sh.map[h]||''),'구글시트','sheet');sh.last=Date.now();sh.err='';if(n)C().imported.customers=(C().imported.customers||0)+n;save();
@@ -1972,7 +1982,7 @@ function vApp(){const c=C();const late=S.customers.filter(cu=>{const t=nextTodo(
  <label class="srch">${ico('search')}<input id="rq" placeholder="이름·연락처 검색" value="${esc(S.q||'')}"></label>
  <nav class="nav">${navHtml(pages,late)}</nav>
  <div class="foot">${pfCard()}</div></aside>
- <main class="main"><div class="top" ${S.page==='home'?'hidden':''}><h1>${cur[1]}</h1><div class="r">${S.page==='cust'||S.page==='pipe'?`<input class="search" id="q" placeholder="이름·연락처 검색" value="${esc(S.q||'')}">`:''}${(S.page==='cust'||S.page==='pipe')&&c.sheet&&c.sheet.map?`<button class="btn ghost sm" data-act="shsync" title="마지막 받기 ${c.sheet.last?hhmm(c.sheet.last):'—'}">시트 받기</button>`:''}<button class="btn pri sm" data-act="newcust">+ 고객 등록</button></div></div>
+ <main class="main"><div class="top" ${S.page==='home'?'hidden':''}><h1>${cur[1]}</h1><div class="r">${S.page==='cust'||S.page==='pipe'?`<input class="search" id="q" placeholder="이름·연락처 검색" value="${esc(S.q||'')}">`:''}<button class="btn pri sm" data-act="newcust">+ 고객 등록</button></div></div>
  <div class="page ${anim?'anim':''}">${({home:pHome,seg:pSeg,dash:pDash,cust:pCust,pipe:pPipe,care:pCare,cal:pCal,sms:pSms,mat:pMat,set:pSet})[S.page]()}</div></main></div>`}
 
 function hbSig(){const by=bySeg(),late=S.customers.filter(x=>{const t=nextTodo(x);return t&&t.late}).length,risk=by.risk.length+by.dormant.length;
@@ -1993,7 +2003,7 @@ function navHtml(pages,late){const by=bySeg();
   ${open===g.k?`<div class="rs">${segs.map(s=>{const v=by[s.k].length;return`<a class="${S.sel===s.k?'on':''}" data-act="navs" data-v="${s.k}"><span>${esc(s.k==='exp'?'결제 전':s.t)}</span><b class="${s.tone&&v?s.tone:''}">${v}</b></a>`}).join('')}</div>`:''}`}).join('');
  return`${it('home')}${it('cust')}${it('pipe')}${it('cal')}${it('sms')}${it('mat')}<div class="lab"><span>고객 상태</span><span>${S.customers.length}</span></div>${grp}<div class="lab"><span>관리</span></div>${it('care')}${it('dash')}${it('set')}`}
 function selTitle(){const s=S.sel||'g:lead';return s.startsWith('g:')?(GROUPS.find(g=>g.k===s.slice(2))||GROUPS[0]).t:segName(s)}
-function emptyCTA(){return`<div class="emptycta"><b>아직 고객이 없습니다</b>광고 신청이 연결되면 자동으로 들어오고, 쓰던 명단은 엑셀로 가져올 수 있습니다.<div><button class="btn sm pri" data-act="newcust">+ 고객 등록</button><button class="btn sm ghost" data-act="gostep" data-v="9">엑셀 명단 가져오기</button><button class="btn sm ghost" data-act="page" data-v="set">구글시트 연결</button><button class="btn sm ghost" data-act="reseed">예시 고객으로 보기</button></div></div>`}
+function emptyCTA(){return`<div class="emptycta"><b>아직 고객이 없습니다</b>광고 신청이 연결되면 자동으로 들어오고, 쓰던 명단은 엑셀로 가져올 수 있습니다.<div><button class="btn sm pri" data-act="newcust">+ 고객 등록</button><button class="btn sm ghost" data-act="gostep" data-v="9">엑셀 명단 가져오기</button><button class="btn sm ghost" data-act="reseed">예시 고객으로 보기</button></div></div>`}
 function custRows(list,showSeg){return list.map(x=>{const t=nextTodo(x),b=x.buys||[];return`<tr class="rw" data-act="cust" data-v="${x.id}">${showSeg?`<td>${segBadge(segOf(x))}</td>`:''}<td class="nm">${esc(x.name)}</td><td class="num" style="font-size:13px">${esc(x.phone)}</td><td>${chLabel(x.ch)}</td><td>${esc(x.stage)}</td><td style="color:var(--sub)">${dAgo(lastAct(x))}</td><td>${b.length?b.length+'회 · '+krw(b.reduce((a,y)=>a+(+y.amt||0),0)):'—'}</td><td>${t?`<span style="color:${t.late?'var(--bad)':'var(--ink)'};font-weight:${t.late?700:500}">${esc(t.t)}</span>`:'<span style="color:var(--mute)">—</span>'}</td></tr>`}).join('')}
 function pSeg(){const c=C(),by=bySeg(),sel=S.sel||'g:lead',isG=sel.startsWith('g:'),gk=isG?sel.slice(2):segInfo(sel).g,g=GROUPS.find(x=>x.k===gk)||GROUPS[0],segs=SEGS.filter(s=>s.g===gk);
  const lateOf=t=>t&&t.late?1:0;
@@ -2356,7 +2366,6 @@ function pSms(){smsSeed();const c=C(),ST=smsStages(),pick=S.smsStage&&ST.some(s=
  return`<div class="hb sm2"><div class="hb-card sf-card"><div class="hd"><div><h3>단계별 문자</h3><div class="hint">단계를 누르면 그 단계 고객과 문자 발송 여부가 나옴</div></div></div>${flow}</div><div class="sp-g">${list}${prev}</div>${allB}</div>`}
 function pSet(){const c=C();const rows=(i,t,body)=>`<div class="card"><div class="card-h"><h3>${t}</h3><button class="btn xs ghost" data-act="gostep" data-v="${i}">수정</button></div><div class="card-b">${body}</div></div>`;const li=(a,b)=>`<div class="pv-li"><span>${a}</span><b>${b}</b></div>`;
  return`<div class="setg">
- <div class="card" style="grid-column:1/-1"><div class="card-h"><h3>고객 데이터 연동</h3></div><div class="card-b">${vSheet('')}${vGform()}</div></div>
  ${rows(0,'회사',li('CRM 이름',esc(c.company.app))+li('업종',esc(c.company.industry)))}
  ${rows(1,'유입 채널',onCh().map(ch=>li(chLabel(ch.key),esc(ch.method))).join(''))}
  ${rows(2,'고객 카드 항목',`<div class="pv-stages">${c.fields.map(f=>`<span>${esc(f.label)}${f.sens?' <span class="ph-duotone ph-lock-simple"></span>':''}</span>`).join('')}</div>`)}
@@ -2505,7 +2514,7 @@ const ACT={
  page(el){S.page=el.dataset.v;S.q='';save();render()},
  demogo(){location.hash='demo='+Object.keys(PRESETS)[0]+'&view=app&page=home';location.reload()},
  wizard(){S.view='wizard';S.step=0;save();render()},
- submit(){S.view='done';save();render()},
+ submit(){S.view='done';save();render();setupSend().catch(()=>toast('전송 실패 — 인터넷 연결을 확인하세요'))},
  'wizard-back'(){S.view='wizard';S.step=STEPS.length-1;save();render()},
  gostep(el){S.view='wizard';S.step=+el.dataset.v;save();render()},
  'step-sms'(){S.view='wizard';S.step=4;S.qi=0;save();render()},
@@ -2648,8 +2657,6 @@ if(S.cfg&&!S.cfg.care){S.cfg.care=defaultCare();}
 if(S.cfg)normCfg(S.cfg);
 if(/demo=/.test(location.hash)&&S.view==='wizard'&&S.cfg&&!S.cfg.ex)asExample(S.cfg);
 render();
-setTimeout(()=>{const c=S.cfg;if(S.view==='app'&&c&&c.sheet&&c.sheet.auto)sheetSync(false)},1500);
-setInterval(()=>{const c=S.cfg;if(S.view==='app'&&c&&c.sheet&&c.sheet.auto&&!document.hidden)sheetSync(false)},300000);
 /* 홈 일별 추이 — 허브와 같은 십자선 툴팁 */
 document.addEventListener('mousemove',e=>{const svg=e.target.closest&&e.target.closest('.hb-trend');const open=document.querySelector('.hb-tip[style*="opacity: 1"]');
  if(!svg||!window.HB){if(open){open.style.opacity=0;const s=open.parentNode.querySelector('.hb-trend');if(s)s.querySelectorAll('.tg,.tdk,.tdp').forEach(el=>el.setAttribute('opacity',0))}return}
