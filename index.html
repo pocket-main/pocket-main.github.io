@@ -1867,7 +1867,7 @@ function vGform(){const c=C(),g=c.gform,d=S.gfDraft,opts=gfTargets();
   <button class="btn xs ghost" data-act="gfmode">${g.mode==='all'?'변경할 때마다 저장':'새 고객만 저장'}</button><button class="btn xs ghost" data-act="gftest">테스트 보내기</button><button class="btn xs ghost" data-act="gfoff">연결 끊기</button></div>`:''}
  <p style="margin:10px 0 0;font-size:12px;color:var(--mute)">이름과 연락처(10자리 이상)를 입력하면 5초 뒤 또는 고객 카드를 닫을 때 저장됩니다. 구글시트에서 받아온 고객은 다시 보내지 않습니다. 이 폼의 응답 시트를 위 「구글시트 연동」에 연결해도 같은 번호는 중복으로 들어오지 않습니다.</p></div>`}
 /* ---- 위저드 제출값 → 포켓 구글시트 (q50) ---- */
-const SETUP_URL='';
+const SETUP_URL='https://script.google.com/macros/s/AKfycbwWGV9Gwqa6PvQeVakqM5Qwo0DL65WwlenFArALRhkTLFH5nQKIw4mkHc8EFCreBL88/exec';
 function setupRow(){const c=C();normCfg(c);const row={'제출 시각':new Date().toLocaleString('ko-KR'),'진입':location.hash||'#'};
  Object.values(WQ).forEach(L=>L.forEach(g=>{const vf=g.kind==='text'?g.f:g.nf,parts=[];
   if(g.kind==='pick')(gqBtns(g,c)||[]).forEach(x=>{if(!Array.isArray(x[3])&&gqOn(g,c,x))parts.push(x[1])});
