@@ -1220,6 +1220,33 @@ button:focus-visible,a:focus-visible,[data-act]:not(input):not(select):not(texta
 .rmin .pf-pop{position:fixed;left:104px;right:auto;bottom:24px;width:260px}
 /* q51 버튼 2개면 2열, 6개면 컴팩트 */
 @media (min-width:901px){.gq-btns:has(>.gb:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}.gq-btns:has(>.gb:nth-child(4)) .gb{min-height:0}}
+/* q52 라이브 퍼널 — 메인 성과 둥둥·병목 빨강 경보·잘된 구간 파랑 */
+@keyframes hfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes hfGlow{0%,100%{box-shadow:0 14px 30px -16px rgba(9,85,249,.75)}50%{box-shadow:0 24px 42px -14px rgba(9,85,249,.95)}}
+@keyframes hfAlarm{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%,100%{box-shadow:0 0 0 9px rgba(229,72,77,0)}}
+@keyframes hfArr{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(3px);opacity:1}}
+@keyframes hfPing{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.8);opacity:0}}
+.hf-row .sf-b.hf{position:relative}
+.sf-b.hf.goal{overflow:hidden;animation:hfFloat 3.2s ease-in-out infinite,hfGlow 3.2s ease-in-out infinite}
+.anim .sf-b.hf.goal{animation:rise var(--t2) var(--e-std) both,hfFloat 3.2s ease-in-out 900ms infinite,hfGlow 3.2s ease-in-out 900ms infinite;animation-delay:calc(120ms + var(--i,0) * 50ms),900ms,900ms}
+.sf-b.hf.goal::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%);transform:translateX(-120%);animation:sweep 4.5s ease-in-out 1.6s infinite;pointer-events:none}
+.sf-b.hf.goal:hover{transform:none}
+.sf-b.hf.bad{background:#fff4f5;border-color:#f6c6cb}
+.sf-b.hf.bad .sf-s em.w{color:#d6262f}
+.sf-b.hf.neck{border-color:#e5484d;animation:hfAlarm 1.8s ease-out infinite}
+.anim .sf-b.hf.neck{animation:rise var(--t2) var(--e-std) both,hfAlarm 1.8s ease-out 900ms infinite;animation-delay:calc(120ms + var(--i,0) * 50ms),900ms}
+.sf-b.hf.neck .sf-n::after{content:'병목';font-size:10px;font-weight:800;color:#fff;background:#e5484d;border-radius:6px;padding:1px 6px;margin-left:5px}
+.sf-b.hf.good{background:#f1f5ff;border-color:#bcd0ff}
+.sf-b.hf.good .sf-s em{color:var(--h-blue)}
+.sf-b.hf.good .sf-n::after{content:'잘됨';font-size:10px;font-weight:800;color:var(--h-blue);background:#dde8ff;border-radius:6px;padding:1px 6px;margin-left:5px}
+.hf-row .sf-ar{animation:hfArr 2.4s ease-in-out infinite;animation-delay:calc(var(--i,0) * .25s)}
+.hf-row .sf-ar.bad{color:#e5484d;font-weight:700;animation-duration:1.2s}
+.hf-row .sf-ar.good{color:var(--h-blue);font-weight:700}
+.hb-live{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:2px 8px 2px 7px;border-radius:99px;background:#eaf1ff;color:var(--h-blue);font:800 10px/1.6 Poppins,sans-serif;letter-spacing:.06em;vertical-align:middle}
+.hb-live i{position:relative;width:6px;height:6px;border-radius:50%;background:var(--h-blue)}
+.hb-live i::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--h-blue);animation:hfPing 1.6s ease-out infinite}
+.hb-alert:not(.ok){border:1px solid #f6c6cb;font-weight:500}
+.hb-alert:not(.ok)::before{width:9px;height:9px;box-shadow:0 0 0 0 rgba(229,72,77,.5);animation:hfAlarm 1.6s ease-out infinite}
 </style></head>
 <body><div id="root"></div>
 <script>
@@ -2056,12 +2083,15 @@ function pHome(){const c=C(),cs=S.customers,by=bySeg(),now=Date.now(),st=stagesO
  const tot=fi.map(i=>reach(cur,i)),pv=fi.map(i=>reach(prev,i)),av=fi.map(i=>reach(cs,i));
  const rt=(a,b)=>b?a/b:null,fr=v=>v==null?'–':Math.round(v*100)+'%';
  const tr=flow.slice(0,-1).map((_,i)=>{const cr=rt(tot[i+1],tot[i]),ar=rt(av[i+1],av[i]);let ix=cr!=null&&ar?cr/ar:null;if(tot[i]<5)ix=null;return{cr,ar,ix,cls:ix==null?'':ix<.75?'bad':ix>1.25?'good':''}});
+ {const okI=tr.map(t=>t.cls!=='bad'&&t.ix!=null&&t.ix>=.9?t.ix:-1),bi=okI.indexOf(Math.max(...okI));if(bi>=0&&okI[bi]>0)tr[bi].best=1}
+ const tbI=(tr.map((t,i)=>({...t,i})).filter(t=>t.cls==='bad').sort((a,b)=>a.ix-b.ix)[0]||{}).i;
  const lmax=Math.log10(Math.max(10,...tot));
  const stepCard=i=>{const v=tot[i],d=pct(v,pv[i]),h=v>0?Math.max(8,Math.log10(v+1)/lmax*100):0;
   return`<div class="hb-fs ${i===K?'goal':''}" title="${esc(flow[i].n)} · ${v}명"><i class="fill" style="height:${h}%"></i><div class="lb">${esc(flow[i].n)}${i===K?' <em>메인 성과</em>':''}</div><div class="v">${v}</div><div class="d">${d==null||!pv[i]?(tot[0]&&i?'<span class="n">문의 대비 '+Math.round(v/tot[0]*100)+'%</span>':''):`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span>`}</div></div>`};
  const chip=i=>`<div class="hb-fa"><span class="${tr[i].cls}">${fr(tr[i].cr)}</span><small>${tr[i].ar!=null?'평균 '+fr(tr[i].ar):''}</small><b>전환</b></div>`;
  const box=i=>{const v=tot[i],d=pct(v,pv[i]),r=tot[0]?v/tot[0]*100:0,t=tr[i];
-  return`${i?'<span class="sf-ar">›</span>':''}<button class="sf-b hf ${i===K?'goal':''}" data-act="page" data-v="pipe" style="--i:${i}" title="${esc(flow[i].n)} · ${v}명">
+  const pt=i?tr[i-1]:null,ac=pt?(pt.cls==='bad'?'bad':pt.cls==='good'||pt.best?'good':''):'',kc=i===K?'goal':t&&t.cls==='bad'?'bad'+(i===tbI?' neck':''):t&&(t.cls==='good'||t.best)?'good':'';
+  return`${i?`<span class="sf-ar ${ac}" style="--i:${i}">›</span>`:''}<button class="sf-b hf ${kc}" data-act="page" data-v="pipe" style="--i:${i}" title="${esc(flow[i].n)} · ${v}명">
   <span class="sf-n">${esc(flow[i].n)}${i===K?' <em>메인 성과</em>':''}</span><b class="sf-v">${v}<u>명</u></b>
   <span class="sf-m">${d==null||!pv[i]?(i?'문의 대비 '+Math.round(r)+'%':'최근 '+R+'일 문의'):`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span> 이전 대비`}</span>
   <span class="sf-p"><i style="width:${i?r:(v?100:0)}%"></i></span>
@@ -2072,7 +2102,7 @@ function pHome(){const c=C(),cs=S.customers,by=bySeg(),now=Date.now(),st=stagesO
  if(late.length)al.push(`<div class="hb-alert"><span><b>응대 지연</b> · 첫 응대·후속 응대 기한을 넘긴 고객 ${late.length}명</span><span class="x">${nNew?`가장 오래된 미응대 ${ago(oldest)} 전`:''}</span></div>`);
  if(tb)al.push(`<div class="hb-alert"><span><b>병목</b> · ${esc(flow[tb.i].n)} → ${esc(flow[tb.i+1].n)} 전환이 평균보다 낮음</span><span class="x">${fr(tb.cr)} <span style="opacity:.6">vs 평균 ${fr(tb.ar)}</span></span></div>`);
  if(!al.length)al.push(`<div class="hb-alert ok"><span><b>이상 없음</b> · 응대 지연 없음 · 단계별 전환율이 전체 평균의 75% 이상</span></div>`);
- const funnel=`<div class="hb-card"><div class="hd"><div><h3>문의부터 ${esc(K>=0?flow[K].n:'결제')}까지</h3></div>
+ const funnel=`<div class="hb-card"><div class="hd"><div><h3>문의부터 ${esc(K>=0?flow[K].n:'결제')}까지 <span class="hb-live"><i></i>LIVE</span></h3></div>
   <div class="lg"><span>문의 <b>${cur.length}</b></span><span>${esc(K>=0?flow[K].n:'결제')} 전환 <b>${cur.length&&K>=0?Math.round(tot[K]/cur.length*1000)/10:0}%</b></span></div></div>
   ${steps}${al.length?`<div class="hb-alerts hb-al-b">${al.join('')}</div>`:''}</div>`;
  /* 일별 추이 — 회색 영역 = 선택 기간 */
