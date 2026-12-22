@@ -1235,10 +1235,13 @@ button:focus-visible,a:focus-visible,[data-act]:not(input):not(select):not(texta
 .sf-b.hf.bad .sf-s em.w{color:#d6262f}
 .sf-b.hf.neck{border-color:#e5484d;animation:hfAlarm 1.8s ease-out infinite}
 .anim .sf-b.hf.neck{animation:rise var(--t2) var(--e-std) both,hfAlarm 1.8s ease-out 900ms infinite;animation-delay:calc(120ms + var(--i,0) * 50ms),900ms}
-.sf-b.hf.neck .sf-n::after{content:'병목';font-size:10px;font-weight:800;color:#fff;background:#e5484d;border-radius:6px;padding:1px 6px;margin-left:5px}
 .sf-b.hf.good{background:#f1f5ff;border-color:#bcd0ff}
 .sf-b.hf.good .sf-s em{color:var(--h-blue)}
-.sf-b.hf.good .sf-n::after{content:'잘됨';font-size:10px;font-weight:800;color:var(--h-blue);background:#dde8ff;border-radius:6px;padding:1px 6px;margin-left:5px}
+.hf-th{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin-left:6px;vertical-align:-6px;font-size:14px}
+.hf-th.up{background:#dde8ff;color:var(--h-blue);animation:hfThUp 2.4s ease-in-out 1s infinite}
+.hf-th.dn{background:#e5484d;color:#fff;animation:hfThDn 1.8s ease-in-out 1s infinite}
+@keyframes hfThUp{0%,70%,100%{transform:none}80%{transform:translateY(-3px) rotate(-12deg)}90%{transform:translateY(0) rotate(0)}}
+@keyframes hfThDn{0%,70%,100%{transform:none}80%{transform:translateY(2px) rotate(-10deg)}90%{transform:rotate(8deg)}}
 .hf-row .sf-ar{animation:hfArr 2.4s ease-in-out infinite;animation-delay:calc(var(--i,0) * .25s)}
 .hf-row .sf-ar.bad{color:#e5484d;font-weight:700;animation-duration:1.2s}
 .hf-row .sf-ar.good{color:var(--h-blue);font-weight:700}
@@ -2092,7 +2095,7 @@ function pHome(){const c=C(),cs=S.customers,by=bySeg(),now=Date.now(),st=stagesO
  const box=i=>{const v=tot[i],d=pct(v,pv[i]),r=tot[0]?v/tot[0]*100:0,t=tr[i];
   const pt=i?tr[i-1]:null,ac=pt?(pt.cls==='bad'?'bad':pt.cls==='good'||pt.best?'good':''):'',kc=i===K?'goal':t&&t.cls==='bad'?'bad'+(i===tbI?' neck':''):t&&(t.cls==='good'||t.best)?'good':'';
   return`${i?`<span class="sf-ar ${ac}" style="--i:${i}">›</span>`:''}<button class="sf-b hf ${kc}" data-act="page" data-v="pipe" style="--i:${i}" title="${esc(flow[i].n)} · ${v}명">
-  <span class="sf-n">${esc(flow[i].n)}${i===K?' <em>메인 성과</em>':''}</span><b class="sf-v">${v}<u>명</u></b>
+  <span class="sf-n">${esc(flow[i].n)}${i===K?' <em>메인 성과</em>':''}${/neck/.test(kc)?'<span class="hf-th dn" title="병목"><span class="ph-duotone ph-thumbs-down"></span></span>':kc==='good'?'<span class="hf-th up" title="잘됨"><span class="ph-duotone ph-thumbs-up"></span></span>':''}</span><b class="sf-v">${v}<u>명</u></b>
   <span class="sf-m">${d==null||!pv[i]?(i?'문의 대비 '+Math.round(r)+'%':'최근 '+R+'일 문의'):`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span> 이전 대비`}</span>
   <span class="sf-p"><i style="width:${i?r:(v?100:0)}%"></i></span>
   <span class="sf-s">${t?`<em class="${t.cls==='bad'?'w':t.cls==='good'?'ok':''}">→ 다음 ${fr(t.cr)}</em><small>${t.ar!=null?'평균 '+fr(t.ar):''}</small>`:`<em class="ok">도달 ${Math.round(r)}%</em><small>문의 대비</small>`}</span></button>`};
